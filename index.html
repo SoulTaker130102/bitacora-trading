@@ -3195,6 +3195,14 @@
         label.textContent = text;
       }
 
+      function syncErrorLabel(err) {
+        if (!err) return "error";
+        if (err.name === "AbortError") return "tiempo agotado";
+        if (err.message && err.message.indexOf("HTTP ") === 0) return err.message;
+        if (err.message === "Respuesta inválida" || err.message === "Respuesta no válida") return "respuesta inválida";
+        return "error de red";
+      }
+
       function fetchWithTimeout(url, options, timeoutMs) {
         const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
         const timer = controller ? setTimeout(function () {
@@ -3249,7 +3257,8 @@
           headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: payload,
           redirect: "follow",
-          credentials: "omit"
+          credentials: "omit",
+          cache: "no-store"
         }, 45000)
           .then(function (res) {
             if (!res.ok) throw new Error("HTTP " + res.status);
@@ -3263,8 +3272,8 @@
               throw new Error("Respuesta inválida");
             }
           })
-          .catch(function () {
-            setSyncStatus("offline", "Sin conexión — guardado local");
+          .catch(function (err) {
+            setSyncStatus("offline", "Sin conexión — guardado local · " + syncErrorLabel(err));
             if (hasUnsyncedChanges) {
               if (cloudSaveRetryTimer) clearTimeout(cloudSaveRetryTimer);
               cloudSaveRetryTimer = setTimeout(function () {
@@ -3328,10 +3337,11 @@
 
         setSyncStatus("syncing", "Sincronizando…");
 
-        fetchWithTimeout(CLOUD_API_URL, {
+        fetchWithTimeout(CLOUD_API_URL + (CLOUD_API_URL.indexOf("?") >= 0 ? "&" : "?") + "_=" + Date.now(), {
           method: "GET",
           redirect: "follow",
-          credentials: "omit"
+          credentials: "omit",
+          cache: "no-store"
         }, 45000)
           .then(function (res) {
             if (!res.ok) throw new Error("HTTP " + res.status);
@@ -3365,7 +3375,7 @@
               setSyncStatus("saved", "Guardado en la nube ✓");
             }
           })
-          .catch(function () {
+          .catch(function (err) {
             if (attempt < 2) {
               setSyncStatus("syncing", "Sincronizando…");
               cloudLoadRetryTimer = setTimeout(function () {
@@ -3373,7 +3383,7 @@
                 loadFromCloud(attempt + 1);
               }, 5000);
             } else {
-              setSyncStatus("offline", "Sin conexión — guardado local");
+              setSyncStatus("offline", "Sin conexión — guardado local · " + syncErrorLabel(err));
               cloudLoadRetryTimer = setTimeout(function () {
                 cloudLoadRetryTimer = null;
                 loadFromCloud(0);
