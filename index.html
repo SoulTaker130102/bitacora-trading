@@ -3070,6 +3070,8 @@
       let hasUnsyncedChanges = false;
       let isSavingCloud = false;
       let pendingCloudSave = false;
+      let cloudLoadRetryTimer = null;
+      let cloudSaveRetryTimer = null;
 
       /* ========================================================================
          3. PERSISTENCIA LOCAL (localStorage + RESPALDO EN MEMORIA) Y EN LA NUBE
@@ -3248,7 +3250,7 @@
           body: payload,
           redirect: "follow",
           credentials: "omit"
-        }, 20000)
+        }, 45000)
           .then(function (res) {
             if (!res.ok) throw new Error("HTTP " + res.status);
             return res.json();
@@ -3263,6 +3265,13 @@
           })
           .catch(function () {
             setSyncStatus("offline", "Sin conexión — guardado local");
+            if (hasUnsyncedChanges) {
+              if (cloudSaveRetryTimer) clearTimeout(cloudSaveRetryTimer);
+              cloudSaveRetryTimer = setTimeout(function () {
+                cloudSaveRetryTimer = null;
+                if (hasUnsyncedChanges) saveToCloud();
+              }, 30000);
+            }
           })
           .finally(function () {
             isSavingCloud = false;
@@ -3305,10 +3314,16 @@
         });
       }
 
-      function loadFromCloud() {
+      function loadFromCloud(attempt) {
+        attempt = attempt || 0;
         if (!CLOUD_API_URL) {
           setSyncStatus("offline", "Modo local (sin nube)");
           return;
+        }
+
+        if (cloudLoadRetryTimer) {
+          clearTimeout(cloudLoadRetryTimer);
+          cloudLoadRetryTimer = null;
         }
 
         setSyncStatus("syncing", "Sincronizando…");
@@ -3317,7 +3332,7 @@
           method: "GET",
           redirect: "follow",
           credentials: "omit"
-        }, 20000)
+        }, 45000)
           .then(function (res) {
             if (!res.ok) throw new Error("HTTP " + res.status);
             return res.json();
@@ -3351,7 +3366,19 @@
             }
           })
           .catch(function () {
-            setSyncStatus("offline", "Sin conexión — guardado local");
+            if (attempt < 2) {
+              setSyncStatus("syncing", "Sincronizando…");
+              cloudLoadRetryTimer = setTimeout(function () {
+                cloudLoadRetryTimer = null;
+                loadFromCloud(attempt + 1);
+              }, 5000);
+            } else {
+              setSyncStatus("offline", "Sin conexión — guardado local");
+              cloudLoadRetryTimer = setTimeout(function () {
+                cloudLoadRetryTimer = null;
+                loadFromCloud(0);
+              }, 60000);
+            }
           });
       }
 
