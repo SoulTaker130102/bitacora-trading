@@ -3323,23 +3323,143 @@
 
       function syncErrorLabel(err) {
         if (!err) return "error";
-        if (err.name === "AbortError") return "tiempo agotado";
+        if (err.name === "AbortError" || err.name === "TimeoutError") return "tiempo agotado";
+        if (err.name === "ScriptLoadError") return "fallo de carga de script (JSONP)";
+        if (err.name === "FormPostError") return "fallo de envío (POST)";
         if (err.message && err.message.indexOf("HTTP ") === 0) return err.message;
         if (err.message === "Respuesta inválida" || err.message === "Respuesta no válida") return "respuesta inválida";
         return "error de red (" + (err.name || "desconocido") + ")";
       }
 
-      function fetchWithTimeout(url, options, timeoutMs) {
-        const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
-        const timer = controller ? setTimeout(function () {
-          try { controller.abort(); } catch (e) {}
-        }, timeoutMs || 20000) : null;
+      let jsonpSeq = 0;
+      function jsonpRequest(baseUrl, timeoutMs) {
+        return new Promise(function (resolve, reject) {
+          jsonpSeq += 1;
+          const cbName = "__bitacoraJsonpCb_" + Date.now() + "_" + jsonpSeq + "_" + Math.floor(Math.random() * 100000);
+          const sep = baseUrl.indexOf("?") >= 0 ? "&" : "?";
+          const scriptUrl = baseUrl + sep + "callback=" + encodeURIComponent(cbName) + "&_=" + Date.now();
 
-        const opts = Object.assign({}, options || {});
-        if (controller) opts.signal = controller.signal;
+          let settled = false;
+          let timer = null;
+          let scriptEl = null;
 
-        return fetch(url, opts).finally(function () {
-          if (timer) clearTimeout(timer);
+          function cleanup() {
+            if (timer) {
+              clearTimeout(timer);
+              timer = null;
+            }
+            try {
+              delete window[cbName];
+            } catch (e) {
+              window[cbName] = undefined;
+            }
+            if (scriptEl && scriptEl.parentNode) {
+              try {
+                scriptEl.parentNode.removeChild(scriptEl);
+              } catch (e) {}
+            }
+            scriptEl = null;
+          }
+
+          window[cbName] = function (data) {
+            if (settled) return;
+            settled = true;
+            cleanup();
+            resolve(data);
+          };
+
+          timer = setTimeout(function () {
+            if (settled) return;
+            settled = true;
+            cleanup();
+            const err = new Error("Tiempo agotado");
+            err.name = "TimeoutError";
+            reject(err);
+          }, timeoutMs || 45000);
+
+          scriptEl = document.createElement("script");
+          scriptEl.type = "text/javascript";
+          scriptEl.async = true;
+          scriptEl.src = scriptUrl;
+          scriptEl.onerror = function () {
+            if (settled) return;
+            settled = true;
+            cleanup();
+            const err = new Error("Error al cargar script JSONP");
+            err.name = "ScriptLoadError";
+            reject(err);
+          };
+
+          (document.head || document.documentElement || document.body).appendChild(scriptEl);
+        });
+      }
+
+      function postPayloadViaHiddenForm(url, payloadStr, waitMs) {
+        return new Promise(function (resolve, reject) {
+          try {
+            const frameName = "cloudSaveFrame_" + Date.now() + "_" + Math.floor(Math.random() * 100000);
+            const iframe = document.createElement("iframe");
+            iframe.name = frameName;
+            iframe.style.display = "none";
+            iframe.setAttribute("aria-hidden", "true");
+
+            const form = document.createElement("form");
+            form.method = "POST";
+            form.action = url;
+            form.target = frameName;
+            form.style.display = "none";
+
+            const input = document.createElement("input");
+            input.type = "hidden";
+            input.name = "payload";
+            input.value = payloadStr;
+            form.appendChild(input);
+
+            let done = false;
+            let fallbackTimer = null;
+            let confirmDelayTimer = null;
+
+            function cleanupDom() {
+              if (fallbackTimer) {
+                clearTimeout(fallbackTimer);
+                fallbackTimer = null;
+              }
+              if (confirmDelayTimer) {
+                clearTimeout(confirmDelayTimer);
+                confirmDelayTimer = null;
+              }
+              setTimeout(function () {
+                try { if (form && form.parentNode) form.parentNode.removeChild(form); } catch (e) {}
+                try { if (iframe && iframe.parentNode) iframe.parentNode.removeChild(iframe); } catch (e) {}
+              }, 300);
+            }
+
+            function finish() {
+              if (done) return;
+              done = true;
+              cleanupDom();
+              resolve();
+            }
+
+            iframe.onload = function () {
+              if (done) return;
+              if (fallbackTimer) {
+                clearTimeout(fallbackTimer);
+                fallbackTimer = null;
+              }
+              confirmDelayTimer = setTimeout(finish, 900);
+            };
+
+            document.body.appendChild(iframe);
+            document.body.appendChild(form);
+            form.submit();
+
+            fallbackTimer = setTimeout(finish, waitMs || 3500);
+          } catch (e) {
+            const err = new Error("Error al enviar formulario POST");
+            err.name = "FormPostError";
+            reject(err);
+          }
         });
       }
 
@@ -3378,17 +3498,9 @@
           state: stateSnapshot
         });
 
-        return fetchWithTimeout(CLOUD_API_URL, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: payload,
-          redirect: "follow",
-          credentials: "omit",
-          cache: "no-store"
-        }, 45000)
-          .then(function (res) {
-            if (!res.ok) throw new Error("HTTP " + res.status);
-            return res.json();
+        return postPayloadViaHiddenForm(CLOUD_API_URL, payload, 3500)
+          .then(function () {
+            return jsonpRequest(CLOUD_API_URL, 45000);
           })
           .then(function (data) {
             if (data && data.ok) {
@@ -3463,16 +3575,7 @@
 
         setSyncStatus("syncing", "Sincronizando…");
 
-        fetchWithTimeout(CLOUD_API_URL + (CLOUD_API_URL.indexOf("?") >= 0 ? "&" : "?") + "_=" + Date.now(), {
-          method: "GET",
-          redirect: "follow",
-          credentials: "omit",
-          cache: "no-store"
-        }, 45000)
-          .then(function (res) {
-            if (!res.ok) throw new Error("HTTP " + res.status);
-            return res.json();
-          })
+        jsonpRequest(CLOUD_API_URL, 45000)
           .then(function (data) {
             if (!data || !data.ok) throw new Error("Respuesta no válida");
             const cloudState = normalizeState(data.state);
