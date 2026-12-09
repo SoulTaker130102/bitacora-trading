@@ -1,0 +1,5114 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#000000">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="mobile-web-app-capable" content="yes">
+  <link rel="apple-touch-icon" sizes="180x180" href="https://drive.google.com/uc?export=download&id=10hj6Qcc7gJS7c5jd351UowDALmlCm071">
+  <link rel="apple-touch-icon" sizes="192x192" href="https://drive.google.com/uc?export=download&id=10hj6Qcc7gJS7c5jd351UowDALmlCm071">
+  <link rel="apple-touch-icon" sizes="512x512" href="https://drive.google.com/uc?export=download&id=10hj6Qcc7gJS7c5jd351UowDALmlCm071">
+  <link rel="icon" href="https://drive.google.com/thumbnail?id=10hj6Qcc7gJS7c5jd351UowDALmlCm071&sz=w512">
+<link rel="shortcut icon" href="https://drive.google.com/thumbnail?id=10hj6Qcc7gJS7c5jd351UowDALmlCm071&sz=w512">
+  <title>Tu Centro de Trading — Bitácoras</title>
+  <style>
+    /* ==========================================================================
+       PANTALLA DE LANZAMIENTO (LAUNCH SPLASH) — OVERLAY NEGRO INMEDIATO
+       ========================================================================== */
+    .launch-splash {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background-color: #000000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transition: opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.42s ease;
+    }
+
+    .launch-splash.is-hiding {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .launch-splash-icon {
+      width: 112px;
+      height: 112px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transform: scale(0.88);
+      animation: splashIconIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .launch-splash-icon img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 26px;
+      display: block;
+    }
+
+    @keyframes splashIconIn {
+      0% {
+        opacity: 0;
+        transform: scale(0.88);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    /* ==========================================================================
+       VARIABLES DE DISEÑO (NEGRO PURO + ROJO/CORAL PRINCIPAL + ACENTO AZUL MÍNIMO)
+       ========================================================================== */
+    :root {
+      --bg-page: #000000;
+      --bg-card: #0c0c10;
+      --bg-card-elevated: #14141a;
+      --bg-input: #17171f;
+
+      --border-soft: rgba(255, 255, 255, 0.12);
+      --border-strong: rgba(255, 255, 255, 0.22);
+      --border-coral: rgba(255, 77, 77, 0.55);
+
+      --text-primary: #ffffff;
+      --text-secondary: #b8bcc8;
+      --text-muted: #8b90a0;
+
+      --coral-1: #ff3b30;
+      --coral-2: #ff4d4d;
+      --coral-3: #ff6b5e;
+
+      /* Azul royal reducido únicamente a acento puntual */
+      --royal-accent: #2563eb;
+      --royal-line: #3b82f6;
+
+      --green: #30d158;
+      --red: #ff453a;
+      --amber: #ff9f0a;
+
+      --radius-sm: 12px;
+      --radius-md: 16px;
+      --radius-lg: 20px;
+      --radius-pill: 999px;
+
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-left: env(safe-area-inset-left, 0px);
+      --safe-right: env(safe-area-inset-right, 0px);
+
+      --tabbar-height: 76px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      width: 100%;
+      min-height: 100%;
+      min-height: 100dvh;
+      max-width: 100%;
+      overflow-x: hidden;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      font-size: 16px;
+      -webkit-text-size-adjust: 100%;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100%;
+      min-height: 100dvh;
+      max-width: 100%;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 15px;
+      line-height: 1.48;
+      -webkit-font-smoothing: antialiased;
+      touch-action: pan-y manipulation;
+      -webkit-tap-highlight-color: transparent;
+      overflow-x: hidden;
+    }
+
+    /* Contenedor fluido estilo Google Sites (~18px padding lateral + safe-area) */
+    .app-shell {
+      width: 100%;
+      max-width: 100%;
+      min-height: 100dvh;
+      margin: 0 auto;
+      padding-top: calc(14px + var(--safe-top));
+      padding-left: max(18px, var(--safe-left));
+      padding-right: max(18px, var(--safe-right));
+      padding-bottom: calc(var(--tabbar-height) + var(--safe-bottom) + 32px);
+    }
+
+    @media (min-width: 769px) {
+      .app-shell {
+        max-width: 1060px;
+        padding-left: 24px;
+        padding-right: 24px;
+      }
+    }
+
+    h1, h2, h3, h4, p {
+      margin: 0;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      color: inherit;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button {
+      position: relative;
+      z-index: 2;
+      min-height: 44px;
+      cursor: pointer;
+      border: none;
+      background: none;
+      padding: 0;
+      user-select: none;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    /* ==========================================================================
+       BARRA SUPERIOR & INDICADOR DE SINCRONIZACIÓN
+       ========================================================================== */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+      padding-top: max(4px, var(--safe-top));
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: #121218;
+      border: 1px solid var(--border-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      pointer-events: none;
+    }
+
+    .brand-text {
+      min-width: 0;
+    }
+
+    .brand-kicker {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--coral-3);
+      line-height: 1.25;
+    }
+
+    .brand-title {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      line-height: 1.15;
+    }
+
+    .sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 12px;
+      border-radius: var(--radius-pill);
+      background: #121218;
+      border: 1px solid var(--border-soft);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      max-width: 100%;
+    }
+
+    .sync-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--coral-3);
+      flex-shrink: 0;
+      pointer-events: none;
+    }
+
+    .sync-pill.state-syncing {
+      border-color: rgba(255, 107, 94, 0.5);
+      color: #ffb4ad;
+    }
+    .sync-pill.state-syncing .sync-dot {
+      background: var(--coral-3);
+      animation: pulseDot 1.1s infinite ease-in-out;
+    }
+
+    .sync-pill.state-saved {
+      border-color: rgba(48, 209, 88, 0.45);
+      color: #8ce9a4;
+    }
+    .sync-pill.state-saved .sync-dot {
+      background: var(--green);
+    }
+
+    .sync-pill.state-offline {
+      border-color: rgba(255, 159, 10, 0.48);
+      color: #ffd089;
+    }
+    .sync-pill.state-offline .sync-dot {
+      background: var(--amber);
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.78); }
+    }
+
+    /* ==========================================================================
+       BOTONES (PROPORCIONES SITES + OBJETIVOS TÁCTILES CÓMODOS)
+       ========================================================================== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      text-align: center;
+      transition: opacity 0.15s ease, transform 0.1s ease, background 0.15s ease;
+      background: #17171f;
+      color: var(--text-primary);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--coral-1) 0%, var(--coral-2) 55%, var(--coral-3) 100%);
+      color: #ffffff;
+      border: none;
+      box-shadow: 0 6px 18px rgba(255, 59, 48, 0.28);
+    }
+
+    .btn-neutral {
+      background: #1a1a22;
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .btn-ghost {
+      background: #14141a;
+      color: var(--text-primary);
+      border: 1px solid var(--border-soft);
+    }
+
+    .btn-danger {
+      background: rgba(255, 69, 58, 0.14);
+      color: #ff6b63;
+      border: 1px solid rgba(255, 69, 58, 0.45);
+    }
+
+    .btn-danger-solid {
+      background: var(--red);
+      color: #ffffff;
+      border: none;
+    }
+
+    .btn-sm {
+      min-height: 44px;
+      padding: 9px 14px;
+      font-size: 14px;
+      border-radius: 11px;
+    }
+
+    .btn-block {
+      width: 100%;
+    }
+
+    .btn-lg {
+      min-height: 46px;
+      font-size: 15.5px;
+      padding: 11px 18px;
+      border-radius: 12px;
+    }
+
+    /* ==========================================================================
+       PANTALLA 1 — HOME / PERFILES (PROPORCIONES SITES)
+       ========================================================================== */
+    .info-banner {
+      background: #111118;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 14px;
+      padding: 13px 16px;
+      margin-bottom: 18px;
+      font-size: 14px;
+      color: #d6dae6;
+      line-height: 1.45;
+    }
+
+    .hero-block {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+
+    .hero-kicker {
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--coral-3);
+    }
+
+    .hero-title {
+      font-size: 34px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.12;
+      color: var(--text-primary);
+    }
+
+    .hero-subtitle {
+      font-size: 15px;
+      color: var(--text-secondary);
+      line-height: 1.45;
+      max-width: 600px;
+    }
+
+    .section-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .section-title {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .section-title::before {
+      content: "";
+      width: 4px;
+      height: 18px;
+      border-radius: 4px;
+      background: linear-gradient(180deg, var(--coral-2), var(--coral-3));
+      flex-shrink: 0;
+    }
+
+    .count-badge {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      background: #14141b;
+      border: 1px solid var(--border-soft);
+      padding: 4px 11px;
+      border-radius: var(--radius-pill);
+    }
+
+    .profiles-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+      width: 100%;
+    }
+
+    @media (min-width: 769px) {
+      .profiles-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .profile-card {
+      width: 100%;
+      background: linear-gradient(165deg, #121218 0%, #09090c 100%);
+      border: 1px solid var(--border-soft);
+      border-radius: 16px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .profile-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .profile-avatar {
+      width: 38px;
+      height: 38px;
+      min-width: 38px;
+      min-height: 38px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      font-weight: 800;
+      color: #ffffff;
+      flex: 0 0 38px;
+      pointer-events: none;
+      overflow: hidden;
+      border: 1.5px solid rgba(255, 255, 255, 0.18);
+    }
+
+    .profile-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .profile-header-identity {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .profile-header-avatar {
+      width: 42px;
+      height: 42px;
+      min-width: 42px;
+      min-height: 42px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      font-weight: 800;
+      color: #ffffff;
+      flex: 0 0 42px;
+      overflow: hidden;
+      border: 1.5px solid rgba(255, 255, 255, 0.22);
+      pointer-events: none;
+    }
+
+    .profile-header-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* Selector de Avatar en Modal Perfil (Foto o 6 Círculos completos de 44px) */
+    .avatar-editor-box {
+      background: #14141c;
+      border: 1px solid var(--border-soft);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .avatar-preview-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .avatar-preview-circle {
+      width: 72px;
+      height: 72px;
+      min-width: 72px;
+      min-height: 72px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      font-weight: 800;
+      color: #ffffff;
+      flex: 0 0 72px;
+      overflow: hidden;
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.5);
+    }
+
+    .avatar-preview-circle img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .avatar-photo-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .avatar-swatches {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      width: 100%;
+    }
+
+    .avatar-swatch,
+    html.is-ios .avatar-swatch,
+    html.is-iphone .avatar-swatch,
+    html.is-mobile .avatar-swatch {
+      width: 54px !important;
+      height: 54px !important;
+      min-width: 54px !important;
+      min-height: 54px !important;
+      max-width: 54px !important;
+      max-height: 54px !important;
+      flex: 0 0 54px !important;
+      padding: 0 !important;
+      border-radius: 50% !important;
+      border: 2px solid rgba(255, 255, 255, 0.26);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease;
+    }
+
+    .avatar-swatch.is-selected {
+      border-color: #ffffff !important;
+      box-shadow: 0 0 0 3px rgba(255, 107, 94, 0.8);
+      transform: scale(1.06);
+    }
+
+    .profile-card-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .profile-name {
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--text-primary);
+      line-height: 1.25;
+      word-break: break-word;
+    }
+
+    .profile-meta-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+    }
+
+    .strategy-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: var(--radius-pill);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .strategy-badge.is-opciones {
+      background: rgba(255, 77, 77, 0.16);
+      color: #ff8c82;
+      border: 1px solid rgba(255, 77, 77, 0.42);
+    }
+
+    .strategy-badge.is-acciones {
+      background: rgba(255, 255, 255, 0.1);
+      color: #e2e6f0;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+    }
+
+    .profile-subtext {
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .add-profile-tile {
+      width: 100%;
+      min-height: 126px;
+      padding: 20px;
+      border-radius: 16px;
+      border: 1.5px dashed rgba(255, 255, 255, 0.26);
+      background: rgba(18, 18, 24, 0.72);
+      color: var(--text-primary);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-align: center;
+      position: relative;
+      float: none;
+      margin: 0;
+    }
+
+    .add-profile-tile .add-plus {
+      display: block;
+      font-size: 26px;
+      font-weight: 800;
+      line-height: 1;
+      color: var(--coral-3);
+      pointer-events: none;
+    }
+
+    .add-profile-tile .add-tile-title {
+      display: block;
+      font-size: 16px;
+      font-weight: 800;
+      line-height: 1.25;
+      color: var(--text-primary);
+      pointer-events: none;
+    }
+
+    .add-profile-tile .add-tile-sub {
+      display: block;
+      font-size: 13px;
+      font-weight: 500;
+      line-height: 1.35;
+      color: var(--text-secondary);
+      pointer-events: none;
+    }
+
+    .empty-state-card {
+      width: 100%;
+      padding: 24px 20px;
+      border-radius: 16px;
+      border: 1.5px dashed rgba(255, 255, 255, 0.24);
+      background: #0d0d12;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      text-align: center;
+    }
+
+    .empty-state-title {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .empty-state-desc {
+      font-size: 14.5px;
+      color: var(--text-secondary);
+      max-width: 440px;
+      line-height: 1.45;
+    }
+
+    /* ==========================================================================
+       PANTALLA 2 — DASHBOARD / BITÁCORA DEL PERFIL
+       ========================================================================== */
+    .profile-header-bar {
+      width: 100%;
+      background: linear-gradient(165deg, #13131a 0%, #0a0a0f 100%);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .profile-header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .profile-header-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+
+    .profile-header-title {
+      font-size: 21px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      word-break: break-word;
+    }
+
+    .profile-header-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      width: 100%;
+    }
+
+    /* Acordeón de Configuración plegable (cerrado por defecto) */
+    .config-accordion {
+      width: 100%;
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-radius: 16px;
+      margin-bottom: 18px;
+      overflow: hidden;
+    }
+
+    .config-accordion-btn {
+      width: 100%;
+      min-height: 52px;
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 16.5px;
+      font-weight: 800;
+      color: var(--text-primary);
+      text-align: left;
+      background: transparent;
+    }
+
+    .config-chevron {
+      font-size: 19px;
+      color: var(--coral-3);
+      line-height: 1;
+      pointer-events: none;
+    }
+
+    .config-accordion-body {
+      display: none;
+      padding: 4px 18px 18px 18px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .config-accordion-body.is-open {
+      display: block;
+    }
+
+    .config-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-top: 12px;
+      margin-bottom: 14px;
+    }
+
+    @media (min-width: 769px) {
+      .config-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    .config-notes {
+      margin-top: 12px;
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      line-height: 1.45;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    /* Tarjetas KPI */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      margin-bottom: 18px;
+      width: 100%;
+    }
+
+    @media (min-width: 561px) {
+      .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (min-width: 960px) {
+      .kpi-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+
+    .kpi-card {
+      width: 100%;
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-radius: 16px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .kpi-card.is-highlight {
+      background: linear-gradient(155deg, #2b1116 0%, #14080b 100%);
+      border-color: rgba(255, 77, 77, 0.35);
+    }
+
+    .kpi-label {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .kpi-value {
+      font-size: clamp(26px, 7.2vw, 34px);
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.12;
+      color: var(--text-primary);
+    }
+
+    .kpi-value.is-positive {
+      color: var(--green);
+    }
+
+    .kpi-value.is-negative {
+      color: var(--red);
+    }
+
+    .kpi-value.is-coral {
+      color: var(--coral-3);
+    }
+
+    .kpi-sub {
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      line-height: 1.4;
+    }
+
+    /* Rejillas de paneles del Dashboard */
+    .dashboard-main-grid,
+    .million-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+      margin-bottom: 18px;
+      width: 100%;
+    }
+
+    @media (min-width: 860px) {
+      .dashboard-main-grid,
+      .million-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .panel {
+      width: 100%;
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-radius: 16px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .panel-title {
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -0.015em;
+      color: var(--text-primary);
+    }
+
+    .panel-subtitle {
+      font-size: 14px;
+      color: var(--text-secondary);
+      line-height: 1.4;
+      margin-top: 4px;
+    }
+
+    .usd-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 77, 77, 0.18);
+      border: 1px solid rgba(255, 77, 77, 0.45);
+      color: #ff9a91;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+    }
+
+    /* Leyenda y Gráficas SVG */
+    .chart-legend {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .legend-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .chart-box {
+      width: 100%;
+      background: #060609;
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 14px;
+      padding: 12px 10px 8px 10px;
+      position: relative;
+    }
+
+    .chart-box svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      overflow: visible;
+    }
+
+    .chart-tooltip {
+      display: none;
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: #14141c;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      font-size: 14px;
+      color: var(--text-primary);
+      line-height: 1.4;
+    }
+
+    .chart-tooltip.is-visible {
+      display: block;
+    }
+
+    .chart-footer-note {
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      line-height: 1.4;
+    }
+
+    /* ==========================================================================
+       SECCIÓN DINÁMICA "CAMINO A $1,000,000" + ODÓMETRO / FLIP-CLOCK
+       ========================================================================== */
+    .million-hero-box {
+      background: linear-gradient(155deg, #171016 0%, #0a0a0f 100%);
+      border: 1px solid rgba(255, 77, 77, 0.34);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .million-headline {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 20px;
+      font-weight: 800;
+      line-height: 1.25;
+      color: var(--text-primary);
+    }
+
+    .flip-odometer {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      perspective: 700px;
+      vertical-align: middle;
+    }
+
+    .flip-digit {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 38px;
+      height: 48px;
+      padding: 0 8px;
+      border-radius: 11px;
+      background: linear-gradient(180deg, #24242f 0%, #121218 50%, #1a1a22 50.5%, #0e0e14 100%);
+      border: 1.5px solid rgba(255, 107, 94, 0.55);
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      font-size: 26px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      color: #ffffff;
+      position: relative;
+      transform-style: preserve-3d;
+    }
+
+    .flip-digit::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 50%;
+      height: 1px;
+      background: rgba(0, 0, 0, 0.72);
+      pointer-events: none;
+    }
+
+    .flip-digit.is-flipping {
+      animation: digitFlipRoll 0.9s cubic-bezier(0.22, 0.68, 0.35, 1.0);
+    }
+
+    @keyframes digitFlipRoll {
+      0% { transform: rotateX(0deg) scale(1); }
+      35% { transform: rotateX(-85deg) scale(0.95); color: var(--coral-3); }
+      68% { transform: rotateX(22deg) scale(1.04); color: #ffffff; }
+      100% { transform: rotateX(0deg) scale(1); }
+    }
+
+    .million-date-text {
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--coral-3);
+    }
+
+    .million-stats-line {
+      font-size: 14px;
+      font-weight: 600;
+      color: #dce0ec;
+      line-height: 1.45;
+      padding-top: 6px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .session-status-banner {
+      display: none;
+      padding: 11px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.4;
+    }
+
+    .session-status-banner.is-pending {
+      display: block;
+      background: rgba(255, 69, 58, 0.14);
+      border: 1px solid rgba(255, 69, 58, 0.45);
+      color: #ff9c96;
+    }
+
+    .session-status-banner.is-met {
+      display: block;
+      background: rgba(48, 209, 88, 0.14);
+      border: 1px solid rgba(48, 209, 88, 0.45);
+      color: #8ce9a4;
+    }
+
+    .milestones-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .milestone-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: var(--radius-pill);
+      background: #14141c;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      font-size: 13px;
+      font-weight: 700;
+      color: #e5e8f0;
+    }
+
+    .milestone-chip strong {
+      color: var(--coral-3);
+    }
+
+    /* ==========================================================================
+       TABLA "PLAN DIARIO HIPOTÉTICO" (ENCABEZADO FIJO OPACO Y SCROLL INTERNO)
+       ========================================================================== */
+    .plan-table-scroll {
+      width: 100%;
+      max-height: 360px;
+      overflow-x: auto;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-sm);
+      background: #08080c;
+      position: relative;
+    }
+
+    .plan-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 14.5px;
+      min-width: 440px;
+    }
+
+    .plan-table thead th {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background-color: #16161f;
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 14px;
+      text-align: left;
+      padding: 12px 12px;
+      white-space: nowrap;
+      border-bottom: 1.5px solid rgba(255, 77, 77, 0.45);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.65);
+    }
+
+    .plan-table tbody td {
+      padding: 11px 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+      color: #e6e9f2;
+      white-space: nowrap;
+      background-color: #08080c;
+    }
+
+    .plan-table tbody tr:nth-child(even) td {
+      background-color: #0d0d13;
+    }
+
+    .plan-table tbody tr.is-completed td {
+      background-color: rgba(48, 209, 88, 0.1);
+    }
+
+    /* ==========================================================================
+       FORMULARIOS (16px MÍNIMO PARA EVITAR AUTO-ZOOM EN SAFARI iOS)
+       ========================================================================== */
+    .form-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      width: 100%;
+    }
+
+    .field-row-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      width: 100%;
+    }
+
+    @media (min-width: 640px) {
+      .field-row-2 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      width: 100%;
+      min-width: 0;
+    }
+
+    .field label {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: #e2e6f2;
+    }
+
+    .field input,
+    .field select,
+    .field textarea {
+      width: 100%;
+      min-height: 52px;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-input);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: var(--text-primary);
+      font-size: 16px;
+      line-height: 1.35;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .field textarea {
+      min-height: 82px;
+      resize: vertical;
+    }
+
+    .field input:focus,
+    .field select:focus,
+    .field textarea:focus {
+      border-color: var(--coral-3);
+      box-shadow: 0 0 0 3px rgba(255, 77, 77, 0.22);
+    }
+
+    .field-hint {
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.4;
+    }
+
+    /* ==========================================================================
+       HISTORIAL DE REGISTROS (TARJETAS EN MÓVIL + TABLA EN ESCRITORIO)
+       ========================================================================== */
+    .history-tools {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .history-tools .btn-csv-full {
+      grid-column: 1 / -1;
+    }
+
+    @media (min-width: 680px) {
+      .history-tools {
+        display: flex;
+        flex-wrap: wrap;
+        width: auto;
+      }
+      .history-tools .btn-csv-full {
+        grid-column: auto;
+      }
+    }
+
+    .history-cards-mobile {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      width: 100%;
+    }
+
+    .record-card {
+      width: 100%;
+      background: #101016;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 14px;
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .record-card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .record-date {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--coral-3);
+    }
+
+    .record-contract {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text-primary);
+      margin-top: 2px;
+      word-break: break-word;
+    }
+
+    .record-pnl {
+      font-size: 17px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .record-pnl.is-pos {
+      color: var(--green);
+    }
+
+    .record-pnl.is-neg {
+      color: var(--red);
+    }
+
+    .record-meta-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 16px;
+      font-size: 13.5px;
+      color: var(--text-secondary);
+    }
+
+    .record-notes {
+      font-size: 13.5px;
+      color: #d2d6e4;
+      background: #16161f;
+      padding: 10px 12px;
+      border-radius: 10px;
+      line-height: 1.4;
+      word-break: break-word;
+    }
+
+    .record-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 2px;
+    }
+
+    .history-table-desktop {
+      display: none;
+    }
+
+    @media (min-width: 820px) {
+      .history-cards-mobile {
+        display: none;
+      }
+      .history-table-desktop {
+        display: block;
+        width: 100%;
+        overflow-x: auto;
+      }
+      .history-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 14.5px;
+      }
+      .history-table th {
+        text-align: left;
+        padding: 12px;
+        background: #16161f;
+        color: #ffffff;
+        font-weight: 800;
+        border-bottom: 1.5px solid rgba(255, 77, 77, 0.45);
+        white-space: nowrap;
+      }
+      .history-table td {
+        padding: 12px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        vertical-align: middle;
+      }
+    }
+
+    /* ==========================================================================
+       BARRA INFERIOR FIJA ESTILO iOS (ICONOS 24PX + SAFE-AREA)
+       ========================================================================== */
+    .ios-tabbar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 900;
+      width: 100%;
+      min-height: calc(var(--tabbar-height) + var(--safe-bottom));
+      padding-top: 8px;
+      padding-left: max(10px, var(--safe-left));
+      padding-right: max(10px, var(--safe-right));
+      padding-bottom: calc(8px + var(--safe-bottom));
+      background: rgba(10, 10, 14, 0.96);
+      -webkit-backdrop-filter: blur(14px);
+      backdrop-filter: blur(14px);
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 4px;
+      align-items: center;
+    }
+
+    .tab-btn {
+      width: 100%;
+      min-height: 52px;
+      padding: 6px 4px;
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      color: var(--text-secondary);
+      background: transparent;
+      overflow: hidden;
+    }
+
+    .tab-btn svg {
+      width: 24px;
+      height: 24px;
+      flex-shrink: 0;
+      pointer-events: none;
+    }
+
+    .tab-btn span {
+      font-size: 11.5px;
+      font-weight: 700;
+      line-height: 1.1;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
+    .tab-btn.is-active {
+      color: var(--coral-3);
+      background: rgba(255, 77, 77, 0.14);
+    }
+
+    /* ==========================================================================
+       MODALES BOTTOM SHEET ESTILO iOS (BACKDROP LIGERO SIN BLUR PESADO)
+       ========================================================================== */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 1200;
+      background: rgba(0, 0, 0, 0.52);
+      -webkit-backdrop-filter: blur(3px);
+      backdrop-filter: blur(3px);
+      align-items: flex-end;
+      justify-content: center;
+      padding: 0;
+      padding-top: max(16px, var(--safe-top));
+    }
+
+    .modal-backdrop.is-open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 600px;
+      max-height: 92dvh;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      background: linear-gradient(180deg, #16161d 0%, #0b0b0f 100%);
+      border-top: 1.5px solid rgba(255, 255, 255, 0.2);
+      border-left: 1px solid rgba(255, 255, 255, 0.1);
+      border-right: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 24px 24px 0 0;
+      padding: 12px max(20px, var(--safe-right)) calc(22px + var(--safe-bottom)) max(20px, var(--safe-left));
+      box-shadow: 0 -14px 36px rgba(0, 0, 0, 0.78);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      animation: sheetSlideUp 0.22s cubic-bezier(0.22, 0.68, 0.35, 1.0);
+    }
+
+    @media (min-width: 640px) {
+      .modal-backdrop {
+        align-items: center;
+        padding: 20px;
+      }
+      .modal-card {
+        border-radius: 24px;
+        border: 1.5px solid rgba(255, 255, 255, 0.18);
+        padding: 22px;
+      }
+    }
+
+    @keyframes sheetSlideUp {
+      from { transform: translateY(28px); opacity: 0.7; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .sheet-handle {
+      width: 40px;
+      height: 5px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.28);
+      margin: 0 auto 2px auto;
+      flex-shrink: 0;
+      pointer-events: none;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .modal-title {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+
+    .modal-close {
+      width: 44px;
+      height: 44px;
+      min-width: 44px;
+      min-height: 44px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+      font-size: 20px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .strategy-picker {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .strategy-option {
+      width: 100%;
+      min-height: 60px;
+      padding: 13px 15px;
+      border-radius: 14px;
+      background: #14141b;
+      border: 1.5px solid rgba(255, 255, 255, 0.14);
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 4px;
+      text-align: left;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .strategy-option.is-selected {
+      border-color: var(--coral-2);
+      background: rgba(255, 77, 77, 0.14);
+      box-shadow: 0 0 0 2px rgba(255, 77, 77, 0.22);
+    }
+
+    .strategy-option-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: #ffffff;
+      pointer-events: none;
+    }
+
+    .strategy-option-desc {
+      font-size: 14px;
+      color: var(--text-secondary);
+      line-height: 1.35;
+      pointer-events: none;
+    }
+
+    .modal-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(88px + var(--safe-bottom));
+      transform: translateX(-50%) translateY(16px);
+      z-index: 1400;
+      background: #181822;
+      border: 1px solid rgba(255, 77, 77, 0.5);
+      color: #ffffff;
+      padding: 11px 18px;
+      border-radius: var(--radius-pill);
+      font-size: 14.5px;
+      font-weight: 700;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.75);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      max-width: calc(100vw - 32px);
+      text-align: center;
+    }
+
+    .toast.is-visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .view-section {
+      display: none;
+      width: 100%;
+    }
+
+    .view-section.is-active {
+      display: block;
+    }
+
+    /* ==========================================================================
+       DETECCIÓN ESPECÍFICA iOS / iPHONE (.is-ios / .is-iphone) — ESCALADO +15% ADICIONAL
+       ========================================================================== */
+    @media (max-width: 640px) {
+      .topbar {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 18px;
+      }
+
+      .brand {
+        gap: 18px;
+      }
+
+      .brand-icon {
+        width: 80px;
+        height: 80px;
+        border-radius: 22px;
+      }
+
+      .brand-icon svg {
+        width: 42px;
+        height: 42px;
+      }
+
+      .brand-kicker {
+        font-size: 20px;
+        letter-spacing: 0.08em;
+      }
+
+      .brand-title {
+        font-size: 48px;
+        line-height: 1.08;
+      }
+
+      .sync-pill {
+        min-height: 64px;
+        padding: 15px 24px;
+        font-size: 23.5px;
+        align-self: flex-start;
+      }
+
+      .sync-dot {
+        width: 13px;
+        height: 13px;
+      }
+
+      .info-banner {
+        padding: 32px;
+        border-radius: 24px;
+        font-size: 26px;
+        line-height: 1.45;
+      }
+
+      .hero-kicker {
+        font-size: 21px;
+        letter-spacing: 0.09em;
+      }
+
+      .hero-title {
+        font-size: 60px;
+        line-height: 1.06;
+      }
+
+      .hero-subtitle {
+        font-size: 30px;
+        line-height: 1.4;
+      }
+
+      #btnAddProfileHero {
+        min-height: 110px;
+        border-radius: 24px;
+        font-size: 32px;
+      }
+
+      .section-title {
+        font-size: 38px;
+      }
+
+      .section-title::before {
+        height: 36px;
+        width: 6px;
+      }
+
+      .count-badge {
+        font-size: 23px;
+        padding: 10px 20px;
+      }
+
+      .profiles-grid {
+        grid-template-columns: 1fr !important;
+        gap: 26px;
+      }
+
+      .profile-card {
+        padding: 34px;
+        border-radius: 26px;
+        gap: 22px;
+      }
+
+      .profile-avatar {
+        width: 118px;
+        height: 118px;
+        min-width: 118px;
+        min-height: 118px;
+        flex: 0 0 118px;
+        border-radius: 26px;
+        font-size: 48px;
+      }
+
+      .profile-card-actions {
+        gap: 12px;
+      }
+
+      .profile-card-actions .btn-sm {
+        min-height: 88px;
+        padding: 18px 24px;
+        border-radius: 22px;
+        font-size: 28px;
+      }
+
+      .profile-name {
+        font-size: 44px;
+        line-height: 1.14;
+      }
+
+      .strategy-badge {
+        font-size: 24px;
+        padding: 9px 20px;
+      }
+
+      .profile-subtext {
+        font-size: 25.5px;
+      }
+
+      .profile-card [data-action="open-profile"] {
+        min-height: 110px;
+        border-radius: 24px;
+        font-size: 32px;
+        background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 55%, #3b82f6 100%);
+        box-shadow: 0 8px 22px rgba(37, 99, 235, 0.34);
+      }
+
+      .ios-tabbar {
+        left: 16px;
+        right: 16px;
+        bottom: max(12px, var(--safe-bottom));
+        width: auto;
+        min-height: 118px;
+        padding: 14px 12px;
+        border-radius: 30px;
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.85);
+      }
+
+      .tab-btn {
+        min-height: 90px;
+        border-radius: 22px;
+        gap: 7px;
+      }
+
+      .tab-btn svg {
+        width: 42px;
+        height: 42px;
+      }
+
+      .tab-btn span {
+        font-size: 22px;
+      }
+
+      .tab-btn.is-active {
+        background: rgba(255, 59, 48, 0.2);
+        color: #ff6b5e;
+      }
+
+      .app-shell {
+        padding-bottom: calc(166px + var(--safe-bottom));
+      }
+    }
+
+    html.is-ios,
+    html.is-ios body,
+    body.is-ios,
+    html.is-iphone,
+    html.is-iphone body,
+    body.is-iphone,
+    html.is-mobile,
+    html.is-mobile body,
+    body.is-mobile {
+      font-size: 23.5px;
+      overflow-x: hidden;
+      max-width: 100%;
+    }
+
+    html.is-ios .app-shell,
+    html.is-iphone .app-shell,
+    html.is-mobile .app-shell {
+      width: 100%;
+      max-width: 100%;
+      padding-top: calc(18px + var(--safe-top));
+      padding-left: max(18px, var(--safe-left));
+      padding-right: max(18px, var(--safe-right));
+      padding-bottom: calc(166px + var(--safe-bottom));
+    }
+
+    html.is-ios .topbar,
+    html.is-iphone .topbar,
+    html.is-mobile .topbar {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 18px;
+      margin-bottom: 24px;
+      padding-bottom: 20px;
+    }
+
+    html.is-ios .brand,
+    html.is-iphone .brand,
+    html.is-mobile .brand {
+      gap: 18px;
+    }
+
+    html.is-ios .brand-icon,
+    html.is-iphone .brand-icon,
+    html.is-mobile .brand-icon {
+      width: 80px;
+      height: 80px;
+      border-radius: 22px;
+    }
+
+    html.is-ios .brand-icon svg,
+    html.is-iphone .brand-icon svg,
+    html.is-mobile .brand-icon svg {
+      width: 42px;
+      height: 42px;
+    }
+
+    html.is-ios .brand-kicker,
+    html.is-iphone .brand-kicker,
+    html.is-mobile .brand-kicker {
+      font-size: 20px;
+      letter-spacing: 0.08em;
+    }
+
+    html.is-ios .brand-title,
+    html.is-iphone .brand-title,
+    html.is-mobile .brand-title {
+      font-size: 48px;
+      line-height: 1.08;
+    }
+
+    html.is-ios .sync-pill,
+    html.is-iphone .sync-pill,
+    html.is-mobile .sync-pill {
+      min-height: 64px;
+      padding: 15px 24px;
+      font-size: 23.5px;
+      align-self: flex-start;
+    }
+
+    html.is-ios .sync-dot,
+    html.is-iphone .sync-dot,
+    html.is-mobile .sync-dot {
+      width: 13px;
+      height: 13px;
+    }
+
+    html.is-ios .info-banner,
+    html.is-iphone .info-banner,
+    html.is-mobile .info-banner {
+      padding: 32px;
+      border-radius: 24px;
+      font-size: 26px;
+      line-height: 1.45;
+      margin-bottom: 28px;
+    }
+
+    html.is-ios .hero-kicker,
+    html.is-iphone .hero-kicker,
+    html.is-mobile .hero-kicker {
+      font-size: 21px;
+      letter-spacing: 0.09em;
+    }
+
+    html.is-ios .hero-title,
+    html.is-iphone .hero-title,
+    html.is-mobile .hero-title {
+      font-size: 60px;
+      line-height: 1.06;
+    }
+
+    html.is-ios .hero-subtitle,
+    html.is-iphone .hero-subtitle,
+    html.is-mobile .hero-subtitle {
+      font-size: 30px;
+      line-height: 1.4;
+    }
+
+    html.is-ios #btnAddProfileHero,
+    html.is-iphone #btnAddProfileHero,
+    html.is-mobile #btnAddProfileHero {
+      min-height: 110px;
+      border-radius: 24px;
+      font-size: 32px;
+    }
+
+    html.is-ios .section-title,
+    html.is-iphone .section-title,
+    html.is-mobile .section-title {
+      font-size: 38px;
+    }
+
+    html.is-ios .section-title::before,
+    html.is-iphone .section-title::before,
+    html.is-mobile .section-title::before {
+      height: 36px;
+      width: 6px;
+    }
+
+    html.is-ios .count-badge,
+    html.is-iphone .count-badge,
+    html.is-mobile .count-badge {
+      font-size: 23px;
+      padding: 10px 20px;
+    }
+
+    html.is-ios .panel-title,
+    html.is-iphone .panel-title,
+    html.is-mobile .panel-title {
+      font-size: 27px;
+    }
+
+    html.is-ios .panel-subtitle,
+    html.is-ios .million-stats-line,
+    html.is-ios .config-notes,
+    html.is-ios .kpi-sub,
+    html.is-iphone .panel-subtitle,
+    html.is-iphone .million-stats-line,
+    html.is-iphone .config-notes,
+    html.is-iphone .kpi-sub,
+    html.is-mobile .panel-subtitle,
+    html.is-mobile .million-stats-line,
+    html.is-mobile .config-notes,
+    html.is-mobile .kpi-sub {
+      font-size: 20px;
+    }
+
+    html.is-ios .profile-subtext,
+    html.is-iphone .profile-subtext,
+    html.is-mobile .profile-subtext {
+      font-size: 25.5px;
+    }
+
+    html.is-ios .field-hint,
+    html.is-ios .record-meta-grid,
+    html.is-ios .record-notes,
+    html.is-iphone .field-hint,
+    html.is-iphone .record-meta-grid,
+    html.is-iphone .record-notes {
+      font-size: 18px;
+    }
+
+    html.is-ios .profiles-grid,
+    html.is-ios .dashboard-main-grid,
+    html.is-ios .million-grid,
+    html.is-ios .config-grid,
+    html.is-ios .field-row-2,
+    html.is-ios .kpi-grid,
+    html.is-ios .strategy-picker,
+    html.is-iphone .profiles-grid,
+    html.is-iphone .dashboard-main-grid,
+    html.is-iphone .million-grid,
+    html.is-iphone .config-grid,
+    html.is-iphone .field-row-2,
+    html.is-iphone .kpi-grid,
+    html.is-iphone .strategy-picker,
+    html.is-mobile .profiles-grid,
+    html.is-mobile .dashboard-main-grid,
+    html.is-mobile .million-grid,
+    html.is-mobile .config-grid,
+    html.is-mobile .field-row-2,
+    html.is-mobile .kpi-grid,
+    html.is-phone .kpi-grid {
+      grid-template-columns: 1fr !important;
+    }
+
+    html.is-ios .profiles-grid,
+    html.is-iphone .profiles-grid,
+    html.is-mobile .profiles-grid {
+      gap: 26px;
+    }
+
+    html.is-ios .profile-card,
+    html.is-iphone .profile-card,
+    html.is-mobile .profile-card {
+      padding: 34px;
+      border-radius: 26px;
+      gap: 22px;
+    }
+
+    html.is-ios .profile-avatar,
+    html.is-iphone .profile-avatar,
+    html.is-mobile .profile-avatar {
+      width: 118px;
+      height: 118px;
+      min-width: 118px;
+      min-height: 118px;
+      flex: 0 0 118px;
+      border-radius: 26px;
+      font-size: 48px;
+    }
+
+    html.is-ios .profile-name,
+    html.is-iphone .profile-name,
+    html.is-mobile .profile-name {
+      font-size: 44px;
+      line-height: 1.14;
+    }
+
+    html.is-ios .strategy-badge,
+    html.is-iphone .strategy-badge,
+    html.is-mobile .strategy-badge {
+      font-size: 24px;
+      padding: 9px 20px;
+    }
+
+    html.is-ios .profile-card [data-action="open-profile"],
+    html.is-iphone .profile-card [data-action="open-profile"],
+    html.is-mobile .profile-card [data-action="open-profile"] {
+      min-height: 110px;
+      border-radius: 24px;
+      font-size: 32px;
+      background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 55%, #3b82f6 100%);
+      box-shadow: 0 8px 22px rgba(37, 99, 235, 0.34);
+    }
+
+    html.is-ios .panel,
+    html.is-ios .kpi-card,
+    html.is-iphone .panel,
+    html.is-iphone .kpi-card {
+      padding: 24px;
+      border-radius: 24px;
+    }
+
+    html.is-ios .profile-header-bar,
+    html.is-iphone .profile-header-bar,
+    html.is-mobile .profile-header-bar {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    html.is-ios .profile-header-actions,
+    html.is-iphone .profile-header-actions,
+    html.is-mobile .profile-header-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+
+    html.is-ios button,
+    html.is-ios .btn,
+    html.is-iphone button,
+    html.is-iphone .btn,
+    html.is-mobile button,
+    html.is-mobile .btn {
+      min-height: 62px;
+      width: 100%;
+    }
+
+    html.is-ios .modal-card button.btn,
+    html.is-iphone .modal-card button.btn {
+      min-height: 62px;
+    }
+
+    html.is-ios input,
+    html.is-ios select,
+    html.is-ios textarea,
+    html.is-iphone input,
+    html.is-iphone select,
+    html.is-iphone textarea,
+    html.is-mobile input,
+    html.is-mobile select,
+    html.is-mobile textarea {
+      min-height: 62px;
+      width: 100%;
+      font-size: 16px;
+    }
+
+    html.is-ios .profile-card-actions button,
+    html.is-ios .profile-card-actions .btn-sm,
+    html.is-iphone .profile-card-actions button,
+    html.is-iphone .profile-card-actions .btn-sm,
+    html.is-mobile .profile-card-actions button,
+    html.is-mobile .profile-card-actions .btn-sm {
+      width: auto;
+      min-height: 88px;
+      padding: 18px 24px;
+      border-radius: 22px;
+      font-size: 28px;
+    }
+
+    html.is-ios .topbar .btn-sm,
+    html.is-ios .avatar-photo-actions button,
+    html.is-iphone .topbar .btn-sm,
+    html.is-iphone .avatar-photo-actions button,
+    html.is-mobile .topbar .btn-sm {
+      width: auto;
+      min-height: 58px;
+    }
+
+    html.is-ios .modal-close,
+    html.is-iphone .modal-close,
+    html.is-mobile .modal-close {
+      width: 50px;
+      height: 50px;
+      min-width: 50px;
+      min-height: 50px;
+      flex: 0 0 50px;
+    }
+
+    html.is-ios .ios-tabbar,
+    html.is-iphone .ios-tabbar,
+    html.is-mobile .ios-tabbar {
+      position: fixed;
+      left: 16px;
+      right: 16px;
+      bottom: max(12px, var(--safe-bottom));
+      width: auto;
+      z-index: 900;
+      min-height: 118px;
+      padding: 14px 12px;
+      border-radius: 30px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.85);
+    }
+
+    html.is-ios .tab-btn,
+    html.is-iphone .tab-btn,
+    html.is-mobile .tab-btn {
+      width: 100%;
+      min-height: 90px;
+      border-radius: 22px;
+      gap: 7px;
+    }
+
+    html.is-ios .tab-btn svg,
+    html.is-iphone .tab-btn svg,
+    html.is-mobile .tab-btn svg {
+      width: 42px;
+      height: 42px;
+    }
+
+    html.is-ios .tab-btn span,
+    html.is-iphone .tab-btn span,
+    html.is-mobile .tab-btn span {
+      font-size: 22px;
+    }
+
+    html.is-ios .tab-btn.is-active,
+    html.is-iphone .tab-btn.is-active,
+    html.is-mobile .tab-btn.is-active {
+      background: rgba(255, 59, 48, 0.2);
+      color: #ff6b5e;
+    }
+
+    html.is-ios .modal-backdrop,
+    html.is-iphone .modal-backdrop {
+      z-index: 1200;
+      background: rgba(0, 0, 0, 0.52);
+      -webkit-backdrop-filter: blur(3px);
+      backdrop-filter: blur(3px);
+    }
+
+    html.is-ios .modal-card,
+    html.is-iphone .modal-card,
+    html.is-mobile .modal-card {
+      width: 100%;
+      max-width: 100%;
+      max-height: 92dvh;
+      padding: 18px max(28px, var(--safe-right)) calc(30px + var(--safe-bottom)) max(28px, var(--safe-left));
+      border-radius: 28px 28px 0 0;
+    }
+
+    html.is-ios .modal-title,
+    html.is-iphone .modal-title,
+    html.is-mobile .modal-title {
+      font-size: 27px;
+    }
+  </style>
+</head>
+<body>
+  <!-- PANTALLA DE LANZAMIENTO (LAUNCH SPLASH) -->
+  <div id="launchSplash" class="launch-splash" aria-hidden="true">
+    <div class="launch-splash-icon">
+      <img src="https://drive.google.com/uc?export=download&id=10hj6Qcc7gJS7c5jd351UowDALmlCm071" alt="Tu Centro de Trading" onerror="this.style.display='none';this.nextElementSibling.style.display='block';">
+      <svg width="112" height="112" viewBox="0 0 112 112" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Tu Centro de Trading" style="display:none;">
+        <rect x="6" y="6" width="100" height="100" rx="26" fill="#0B0B10" stroke="rgba(255,255,255,0.14)" stroke-width="2"/>
+        <!-- Línea ascendente azul royal con punta de flecha -->
+        <path d="M26 73L49 52L63 62L84 37" stroke="#2563EB" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M71 36H85V50" stroke="#2563EB" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <!-- Segunda línea delgada paralela en coral justo debajo -->
+        <path d="M29 83L50 64L64 73.5L83 51" stroke="#FF6B5E" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+  </div>
+
+  <div class="app-shell">
+    <!-- BARRA SUPERIOR -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <rect x="4" y="6" width="3" height="12" rx="1.5" fill="#2563eb"/>
+            <line x1="5.5" y1="3" x2="5.5" y2="21" stroke="#2563eb" stroke-width="1.8" stroke-linecap="round"/>
+            <rect x="10.5" y="4" width="3" height="10" rx="1.5" fill="#ff4d4d"/>
+            <line x1="12" y1="2" x2="12" y2="18" stroke="#ff4d4d" stroke-width="1.8" stroke-linecap="round"/>
+            <rect x="17" y="8" width="3" height="11" rx="1.5" fill="#ff6b5e"/>
+            <line x1="18.5" y1="5" x2="18.5" y2="22" stroke="#ff6b5e" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <div class="brand-kicker">TU CENTRO DE TRADING</div>
+          <div class="brand-title">Bitácoras</div>
+        </div>
+      </div>
+
+      <div id="syncIndicator" class="sync-pill state-syncing" role="status" aria-live="polite">
+        <span class="sync-dot"></span>
+        <span id="syncText">Sincronizando…</span>
+      </div>
+    </header>
+
+    <!-- ========================================================================
+         PANTALLA 1 — HOME / PERFILES
+         ======================================================================== -->
+    <main id="viewHome" class="view-section is-active">
+      <div class="info-banner">
+        Agrega personas y abre sus bitácoras. Cada perfil conserva sus registros, configuración y avance en su propio espacio independiente.
+      </div>
+
+      <section class="hero-block">
+        <div class="hero-kicker">UN ACCESO · TODOS TUS PERFILES</div>
+        <h1 class="hero-title">Cada persona, su propia bitácora.</h1>
+        <p class="hero-subtitle">
+          Agrega a quien necesites y lleva sus operaciones por separado. Elige un perfil para abrir su espacio de trading.
+        </p>
+        <div style="margin-top: 6px;">
+          <button type="button" class="btn btn-primary btn-block btn-lg" id="btnAddProfileHero">
+            + Agregar persona
+          </button>
+        </div>
+      </section>
+
+      <section>
+        <div class="section-header-row">
+          <h2 class="section-title">Tus perfiles</h2>
+          <span class="count-badge" id="profilesCountBadge">0 personas</span>
+        </div>
+
+        <div id="profilesGrid" class="profiles-grid"></div>
+      </section>
+    </main>
+
+    <!-- ========================================================================
+         PANTALLA 2 — DASHBOARD / BITÁCORA DEL PERFIL
+         ======================================================================== -->
+    <main id="viewDashboard" class="view-section">
+      <!-- Encabezado del perfil activo -->
+      <div class="profile-header-bar">
+        <div class="profile-header-top">
+          <button type="button" class="btn btn-ghost btn-sm" id="btnBackHome" style="width:auto;">
+            ← Todos tus perfiles
+          </button>
+          <div class="profile-header-identity">
+            <div class="profile-header-avatar" id="dashProfileAvatar">V</div>
+            <div class="profile-header-title-wrap">
+              <h1 class="profile-header-title" id="dashProfileName">Perfil</h1>
+              <span class="strategy-badge is-opciones" id="dashStrategyBadge">Opciones</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="profile-header-actions">
+          <button type="button" class="btn btn-neutral btn-sm" id="btnExportJsonTop">Exportar JSON</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="btnImportJsonTop">Importar JSON</button>
+        </div>
+      </div>
+
+      <!-- Configuración plegable (cerrada por defecto) -->
+      <section class="config-accordion" aria-label="Configuración de la bitácora">
+        <button type="button" class="config-accordion-btn" id="btnToggleConfig" aria-expanded="false">
+          <span>Configuración</span>
+          <span class="config-chevron" id="configChevron">▾</span>
+        </button>
+
+        <div class="config-accordion-body" id="configBody">
+          <form id="configForm">
+            <div class="config-grid">
+              <div class="field">
+                <label for="cfgCapital">Capital inicial · USD</label>
+                <input type="number" id="cfgCapital" step="0.01" min="0" inputmode="decimal" placeholder="Ej. 500">
+              </div>
+
+              <div class="field">
+                <label for="cfgDailyGoal">Meta por día · %</label>
+                <input type="number" id="cfgDailyGoal" step="0.01" min="0" inputmode="decimal" placeholder="Ej. 10">
+              </div>
+
+              <div class="field">
+                <label for="cfgStartDate">Inicio del seguimiento</label>
+                <input type="date" id="cfgStartDate">
+              </div>
+
+              <div class="field">
+                <label for="cfgDayMode">Cómo contar los días</label>
+                <select id="cfgDayMode">
+                  <option value="sessions">Sesiones con operaciones</option>
+                  <option value="calendar">Días calendario</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="cfgEndDate">Evaluar hasta</label>
+                <input type="date" id="cfgEndDate">
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block">Aplicar configuración</button>
+          </form>
+
+          <div class="config-notes">
+            <p>Sesiones: cada fecha con una o más operaciones cuenta una vez. Sin operaciones, hay 0 días transcurridos.</p>
+            <p>La meta % es un supuesto hipotético editable, no una promesa. El costo de los contratos no se registra como ganancia. Todas las cantidades están en USD.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tarjetas KPI -->
+      <section class="kpi-grid" aria-label="Indicadores principales">
+        <div class="kpi-card is-highlight">
+          <div class="kpi-label">Saldo real realizado</div>
+          <div class="kpi-value" id="kpiRealBalance">USD 0.00</div>
+          <div class="kpi-sub" id="kpiRealSub">G/P: USD 0.00 · Flujos netos: USD 0.00</div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-label">Meta acumulada</div>
+          <div class="kpi-value is-coral" id="kpiTargetBalance">USD 0.00</div>
+          <div class="kpi-sub" id="kpiTargetSub">0 sesiones registradas · meta 0.00%</div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-label" id="kpiDiffLabel">Por encima de la meta</div>
+          <div class="kpi-value" id="kpiDiffPct">0.00%</div>
+          <div class="kpi-sub" id="kpiDiffSub">Diferencia: USD 0.00 · Saldo ajustado: USD 0.00</div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-label">Días equivalentes</div>
+          <div class="kpi-value" id="kpiEquivDays">0.00</div>
+          <div class="kpi-sub" id="kpiEquivSub">Días de ventaja al ritmo de 0.00%</div>
+        </div>
+      </section>
+
+      <!-- Gráfica de avance + Formulario Nuevo registro -->
+      <section class="dashboard-main-grid">
+        <!-- Panel Gráfica -->
+        <div class="panel" id="panelChart">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Tu avance frente al plan</h2>
+              <p class="panel-subtitle">Saldo ajustado en blanco (sin flujos externos); meta compuesta en azul.</p>
+            </div>
+          </div>
+
+          <div class="chart-legend">
+            <span class="legend-item"><span class="legend-dot" style="background:#ffffff;"></span>Ajustado</span>
+            <span class="legend-item"><span class="legend-dot" style="background:#3b82f6;"></span>Meta</span>
+            <span class="legend-item"><span class="legend-dot" style="background:#ff6b5e;"></span>Real</span>
+          </div>
+
+          <div class="chart-box" id="progressChartBox"></div>
+          <div class="chart-tooltip" id="progressChartTooltip"></div>
+          <div class="chart-footer-note" id="progressChartFooter">Sin sesiones registradas todavía.</div>
+        </div>
+
+        <!-- Panel Nuevo Registro -->
+        <div class="panel" id="panelRegister">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title" id="regFormTitle">Nuevo registro</h2>
+              <p class="panel-subtitle" id="regFormSubtitle">Registra operaciones cerradas o movimientos de capital.</p>
+            </div>
+            <span class="usd-pill">USD</span>
+          </div>
+
+          <form id="recordForm" class="form-stack">
+            <input type="hidden" id="editingRecordId" value="">
+
+            <div class="field-row-2">
+              <div class="field">
+                <label for="recDate">Fecha</label>
+                <input type="date" id="recDate" required>
+              </div>
+
+              <div class="field">
+                <label for="recType">Tipo de registro</label>
+                <select id="recType">
+                  <option value="trade">Operación de opciones</option>
+                  <option value="deposit">Depósito (flujo externo)</option>
+                  <option value="withdrawal">Retiro (flujo externo)</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Campos para Opciones -->
+            <div id="fieldsOpciones" class="form-stack">
+              <div class="field">
+                <label for="recContract">Contrato / activo</label>
+                <input type="text" id="recContract" placeholder="Ej. SPY · CALL · strike · vencimiento">
+                <span class="field-hint">Datos opcionales para identificar tu operación.</span>
+              </div>
+
+              <div class="field-row-2">
+                <div class="field">
+                  <label for="recCost">Costo total de contratos</label>
+                  <input type="number" id="recCost" step="0.01" min="0" inputmode="decimal" placeholder="0.00">
+                </div>
+
+                <div class="field">
+                  <label for="recPnlOpt">Ganancia / pérdida neta realizada</label>
+                  <input type="number" id="recPnlOpt" step="0.01" inputmode="decimal" placeholder="Ej. -20.00 o 50.00">
+                  <span class="field-hint">Incluye comisiones. Usa signo - para pérdidas.</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Campos para Compra/Venta de Acciones -->
+            <div id="fieldsAcciones" class="form-stack" style="display:none;">
+              <div class="field-row-2">
+                <div class="field">
+                  <label for="recTicker">Ticker</label>
+                  <input type="text" id="recTicker" placeholder="Ej. AAPL, NVDA, SPY">
+                </div>
+
+                <div class="field">
+                  <label for="recShares">Acciones (cantidad)</label>
+                  <input type="number" id="recShares" step="0.0001" min="0" inputmode="decimal" placeholder="Ej. 10">
+                </div>
+              </div>
+
+              <div class="field-row-2">
+                <div class="field">
+                  <label for="recBuyPrice">Precio de compra (USD)</label>
+                  <input type="number" id="recBuyPrice" step="0.01" min="0" inputmode="decimal" placeholder="0.00">
+                </div>
+
+                <div class="field">
+                  <label for="recSellPrice">Precio de venta (USD)</label>
+                  <input type="number" id="recSellPrice" step="0.01" min="0" inputmode="decimal" placeholder="0.00">
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="recPnlStk">Ganancia / pérdida neta realizada (USD)</label>
+                <input type="number" id="recPnlStk" step="0.01" inputmode="decimal" placeholder="Ej. 45.50 o -18.00">
+                <span class="field-hint">Se sugiere automáticamente al ingresar precios, editable para comisiones.</span>
+              </div>
+            </div>
+
+            <!-- Campo para Flujo Externo (Depósito / Retiro) -->
+            <div id="fieldsCashflow" class="form-stack" style="display:none;">
+              <div class="field">
+                <label for="recCashAmount">Monto del flujo externo (USD)</label>
+                <input type="number" id="recCashAmount" step="0.01" min="0" inputmode="decimal" placeholder="Ej. 200.00">
+                <span class="field-hint">Los depósitos y retiros ajustan el saldo real sin contar como ganancia de trading.</span>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="recNotes">Notas</label>
+              <textarea id="recNotes" placeholder="Estrategia, ejecución y aprendizaje..."></textarea>
+            </div>
+
+            <p class="field-hint">
+              Registra operaciones cerradas. Un costo de $115 no significa una ganancia de $15; escribe la ganancia o pérdida neta por separado.
+            </p>
+
+            <div class="form-stack">
+              <button type="submit" class="btn btn-primary btn-block btn-lg" id="btnSaveRecord">Guardar registro</button>
+              <button type="button" class="btn btn-ghost btn-block" id="btnCancelEditRecord" style="display:none;">Cancelar edición</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- Sección dinámica "Camino a $1,000,000" + Tabla "Plan diario hipotético" -->
+      <section class="million-grid">
+        <!-- Camino a $1,000,000 -->
+        <div class="panel" id="panelMillion">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Camino a $1,000,000</h2>
+              <p class="panel-subtitle">Proyección exponencial dinámica según tu saldo real y meta diaria %.</p>
+            </div>
+          </div>
+
+          <div class="million-hero-box" id="millionHeroBox">
+            <div class="million-headline">
+              <span>En</span>
+              <div class="flip-odometer" id="millionFlipOdometer" aria-live="polite">
+                <span class="flip-digit">8</span>
+                <span class="flip-digit">0</span>
+              </div>
+              <span id="millionUnitLabel">sesiones llegas a $1,000,000</span>
+            </div>
+
+            <div class="million-date-text" id="millionProjectedDate">Fecha proyectada: —</div>
+
+            <div class="million-date-text" id="millionCushionLine" style="color:#30d158;">Colchón para drawdown: USD 0.00</div>
+
+            <div class="chart-footer-note" id="millionContextNote"></div>
+
+            <div class="million-stats-line" id="millionStatsLine">
+              Sesiones cumplidas: 0 de 80 · Ganancia esperada hoy: USD 0.00 · Ganancia real hoy: USD 0.00
+            </div>
+          </div>
+
+          <div id="todaySessionBanner" class="session-status-banner"></div>
+
+          <div class="milestones-row" id="millionMilestonesRow"></div>
+
+          <div class="chart-box" id="millionChartBox"></div>
+          <div class="chart-tooltip" id="millionChartTooltip"></div>
+
+          <p class="chart-footer-note">
+            Cálculo hipotético con interés compuesto diario a tu meta % diaria, sin depósitos ni retiros externos. No es una garantía ni asesoría financiera.
+          </p>
+        </div>
+
+        <!-- Tabla Plan diario hipotético -->
+        <div class="panel" id="panelPlanTable">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Plan diario hipotético</h2>
+              <p class="panel-subtitle">Sesiones calculadas desde tu capital inicial y meta diaria %.</p>
+            </div>
+          </div>
+
+          <div class="plan-table-scroll">
+            <table class="plan-table">
+              <thead>
+                <tr>
+                  <th>Sesión</th>
+                  <th>Saldo inicial</th>
+                  <th>G/P objetivo</th>
+                  <th>Meta al cierre</th>
+                </tr>
+              </thead>
+              <tbody id="planTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Historial de registros -->
+      <section class="panel" id="panelHistory">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">Historial de registros</h2>
+            <p class="panel-subtitle" id="historyCountLabel">0 registros · 0 incluidos hasta el corte</p>
+          </div>
+
+          <div class="history-tools">
+            <button type="button" class="btn btn-primary btn-sm btn-csv-full" id="btnExportCsv">Exportar CSV</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="btnExportJsonTable">Exportar JSON</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="btnImportJsonTable">Importar JSON</button>
+          </div>
+        </div>
+
+        <div id="historyMobileList" class="history-cards-mobile"></div>
+
+        <div id="historyDesktopWrap" class="history-table-desktop">
+          <table class="history-table">
+            <thead>
+              <tr>
+                <th>Fecha</th>
+                <th>Tipo / contrato</th>
+                <th>Costo</th>
+                <th>G/P realizada</th>
+                <th>Flujo externo</th>
+                <th>Notas</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="historyDesktopBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Input oculto para importar JSON -->
+  <input type="file" id="jsonFileInput" accept=".json,application/json" style="display:none;">
+  <!-- Input oculto para foto de avatar -->
+  <input type="file" id="avatarPhotoInput" accept="image/*" style="display:none;">
+
+  <!-- ==========================================================================
+       BARRA INFERIOR FIJA ESTILO iOS (4 PESTAÑAS)
+       ========================================================================== -->
+  <nav class="ios-tabbar" aria-label="Navegación principal">
+    <button type="button" class="tab-btn is-active" id="tabPerfiles" data-tab="perfiles">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+        <circle cx="9" cy="7" r="4"/>
+        <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+        <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+      </svg>
+      <span>Perfiles</span>
+    </button>
+
+    <button type="button" class="tab-btn" id="tabResumen" data-tab="resumen">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+      </svg>
+      <span>Resumen</span>
+    </button>
+
+    <button type="button" class="tab-btn" id="tabRegistrar" data-tab="registrar">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10"/>
+        <line x1="12" y1="8" x2="12" y2="16"/>
+        <line x1="8" y1="12" x2="16" y2="12"/>
+      </svg>
+      <span>Registrar</span>
+    </button>
+
+    <button type="button" class="tab-btn" id="tabHistorial" data-tab="historial">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="8" y1="6" x2="21" y2="6"/>
+        <line x1="8" y1="12" x2="21" y2="12"/>
+        <line x1="8" y1="18" x2="21" y2="18"/>
+        <line x1="3" y1="6" x2="3.01" y2="6"/>
+        <line x1="3" y1="12" x2="3.01" y2="12"/>
+        <line x1="3" y1="18" x2="3.01" y2="18"/>
+      </svg>
+      <span>Historial</span>
+    </button>
+  </nav>
+
+  <!-- ==========================================================================
+       MODAL 1 — CREAR / EDITAR PERFIL (BOTTOM SHEET iOS)
+       ========================================================================== -->
+  <div id="profileModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="profileModalTitle">
+    <div class="modal-card">
+      <div class="sheet-handle"></div>
+      <div class="modal-header">
+        <h2 class="modal-title" id="profileModalTitle">Agregar persona</h2>
+        <button type="button" class="modal-close" id="btnCloseProfileModal" aria-label="Cerrar">✕</button>
+      </div>
+
+      <form id="profileForm" class="form-stack">
+        <input type="hidden" id="editingProfileId" value="">
+
+        <div class="field">
+          <label for="profName">Nombre del perfil</label>
+          <input type="text" id="profName" placeholder="Ej. Victor, Ana, Cuenta Principal" required>
+        </div>
+
+        <div class="field">
+          <label>Avatar del perfil (foto o color)</label>
+          <div class="avatar-editor-box">
+            <div class="avatar-preview-row">
+              <div class="avatar-preview-circle" id="profAvatarPreview">P</div>
+              <div class="avatar-photo-actions">
+                <button type="button" class="btn btn-primary btn-sm" id="btnChooseAvatarPhoto">Elegir foto</button>
+                <button type="button" class="btn btn-ghost btn-sm" id="btnRemoveAvatarPhoto" style="display:none;">Quitar foto</button>
+              </div>
+            </div>
+            <div>
+              <div class="field-hint" style="margin-bottom:8px;">O elige un color sólido:</div>
+              <div class="avatar-swatches" id="avatarColorSwatches"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Tipo de estrategia (obligatorio)</label>
+          <div class="strategy-picker" id="strategyPicker">
+            <button type="button" class="strategy-option is-selected" data-strategy="opciones">
+              <span class="strategy-option-title">Opciones</span>
+              <span class="strategy-option-desc">Contratos, costo total y G/P neta realizada.</span>
+            </button>
+            <button type="button" class="strategy-option" data-strategy="acciones">
+              <span class="strategy-option-title">Compra/Venta de Acciones</span>
+              <span class="strategy-option-desc">Ticker, acciones, precio compra/venta y G/P neta.</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="newProfileConfigFields" class="form-stack">
+          <div class="field-row-2">
+            <div class="field">
+              <label for="profCapital">Capital inicial · USD (opcional)</label>
+              <input type="number" id="profCapital" step="0.01" min="0" inputmode="decimal" placeholder="Ej. 500">
+            </div>
+
+            <div class="field">
+              <label for="profDailyGoal">Meta por día · % (opcional)</label>
+              <input type="number" id="profDailyGoal" step="0.01" min="0" inputmode="decimal" placeholder="Ej. 10">
+            </div>
+          </div>
+
+          <div class="field-row-2">
+            <div class="field">
+              <label for="profStartDate">Inicio del seguimiento</label>
+              <input type="date" id="profStartDate">
+            </div>
+
+            <div class="field">
+              <label for="profEndDate">Evaluar hasta</label>
+              <input type="date" id="profEndDate">
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="profDayMode">Cómo contar los días</label>
+            <select id="profDayMode">
+              <option value="sessions">Sesiones con operaciones</option>
+              <option value="calendar">Días calendario</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost" id="btnCancelProfileModal">Cancelar</button>
+          <button type="submit" class="btn btn-primary" id="btnSaveProfile">Guardar perfil</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       MODAL 2 — CONFIRMAR ELIMINACIÓN (BOTTOM SHEET iOS)
+       ========================================================================== -->
+  <div id="confirmModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle">
+    <div class="modal-card">
+      <div class="sheet-handle"></div>
+      <div class="modal-header">
+        <h2 class="modal-title" id="confirmModalTitle">Confirmar acción</h2>
+        <button type="button" class="modal-close" id="btnCloseConfirmModal" aria-label="Cerrar">✕</button>
+      </div>
+
+      <p id="confirmModalMessage" style="font-size:15px; color:#dce0ec; line-height:1.45;">
+        ¿Deseas eliminar este elemento?
+      </p>
+
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" id="btnCancelConfirm">Cancelar</button>
+        <button type="button" class="btn btn-danger-solid" id="btnAcceptConfirm">Eliminar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST DE NOTIFICACIÓN -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* ========================================================================
+         1. VIEWPORT & DETECCIÓN ESPECÍFICA iOS / iPHONE / MÓVIL
+         ======================================================================== */
+      function ensureMobileViewport() {
+        try {
+          const desired = "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover";
+          let meta = document.querySelector('meta[name="viewport"]');
+          if (!meta) {
+            meta = document.createElement("meta");
+            meta.setAttribute("name", "viewport");
+            if (document.head) document.head.appendChild(meta);
+          }
+          if (meta && meta.getAttribute("content") !== desired) {
+            meta.setAttribute("content", desired);
+          }
+        } catch (e) {}
+      }
+
+      let resizeTimer = null;
+      function applyDeviceLayout() {
+        try {
+          const ua = navigator.userAgent || "";
+          const isIPhone = /iPhone|iPod/i.test(ua);
+          const isIPad = /iPad/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+          const isIOS = isIPhone || isIPad;
+          const isMobile = isIOS || /Mobi|Android/i.test(ua) || ("ontouchstart" in window) ||
+            (window.matchMedia && window.matchMedia("(pointer: coarse)").matches) || window.innerWidth <= 900;
+          const isPhone = isMobile && window.innerWidth <= 600;
+
+          const targets = [document.documentElement, document.body].filter(Boolean);
+          targets.forEach(function (el) {
+            el.classList.toggle("is-ios", isIOS);
+            el.classList.toggle("is-iphone", isIPhone);
+            el.classList.toggle("is-mobile", isMobile);
+            el.classList.toggle("is-phone", isPhone);
+          });
+        } catch (e) {}
+      }
+
+      ensureMobileViewport();
+      applyDeviceLayout();
+      window.addEventListener("DOMContentLoaded", function () {
+        ensureMobileViewport();
+        applyDeviceLayout();
+      });
+      window.addEventListener("load", applyDeviceLayout);
+      window.addEventListener("orientationchange", applyDeviceLayout);
+      window.addEventListener("resize", function () {
+        if (resizeTimer) clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(applyDeviceLayout, 100);
+      });
+
+      /* ========================================================================
+         2. CONSTANTES DE NUBE, CACHÉ LOCAL Y ESTADO DE LA APLICACIÓN
+         ======================================================================== */
+      const CLOUD_API_URL = "https://script.google.com/macros/s/AKfycbz0mrYr0tFnCd1XgzZKzUGSlmn542sEkbjzzAdqD20AlhkfbEfPyQGLejeChNVUt3y6hg/exec";
+      const STORAGE_KEY = "bitacoraTradingV3";
+      const TARGET_MILLION = 1000000;
+
+      const AVATAR_COLOR_PALETTE = [
+        { name: "Azul Royal", hex: "#2563eb" },
+        { name: "Coral / Rojo", hex: "#ff3b30" },
+        { name: "Verde Esmeralda", hex: "#16a34a" },
+        { name: "Morado Intenso", hex: "#7c3aed" },
+        { name: "Dorado", hex: "#d97706" },
+        { name: "Turquesa / Teal", hex: "#0d9488" }
+      ];
+
+      function normalizeAvatarColorValue(rawVal) {
+        if (!rawVal) return null;
+        if (typeof rawVal === "object" && rawVal.hex) {
+          rawVal = rawVal.hex;
+        }
+        const str = String(rawVal).trim();
+        if (!str) return null;
+        const lower = str.toLowerCase();
+        const byHex = AVATAR_COLOR_PALETTE.find(function (c) {
+          return c.hex.toLowerCase() === lower;
+        });
+        if (byHex) return byHex.hex;
+        const byName = AVATAR_COLOR_PALETTE.find(function (c) {
+          return c.name.toLowerCase() === lower || lower.indexOf(c.name.split(" ")[0].toLowerCase()) === 0;
+        });
+        if (byName) return byName.hex;
+        if (str.startsWith("#") || str.startsWith("rgb") || str.startsWith("linear-gradient")) {
+          return str;
+        }
+        return null;
+      }
+
+      function normalizeDateValue(rawDate) {
+        if (!rawDate) return "";
+        const s = String(rawDate).trim();
+        if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+        if (/^\d{4}-\d{2}-\d{2}T/.test(s)) return s.slice(0, 10);
+        const ddmmyyyy = s.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+        if (ddmmyyyy) return ddmmyyyy[3] + "-" + ddmmyyyy[2] + "-" + ddmmyyyy[1];
+        return s;
+      }
+
+      function pickFirstDefined(objList, keys) {
+        for (let i = 0; i < objList.length; i++) {
+          const obj = objList[i];
+          if (!obj || typeof obj !== "object") continue;
+          for (let j = 0; j < keys.length; j++) {
+            const k = keys[j];
+            if (obj[k] !== undefined && obj[k] !== null && obj[k] !== "") {
+              return obj[k];
+            }
+          }
+        }
+        return undefined;
+      }
+
+      let memoryFallbackState = { profiles: [], records: [] };
+      let appState = { profiles: [], records: [] };
+      let activeProfileId = null;
+      let selectedModalStrategy = "opciones";
+      let modalAvatarPhoto = null;
+      let modalAvatarColor = null;
+      let modalAvatarRemoved = false;
+      let pendingConfirmCallback = null;
+      let lastRemainingSessions = null;
+      let hasUnsyncedChanges = false;
+      let isSavingCloud = false;
+      let pendingCloudSave = false;
+
+      /* ========================================================================
+         3. PERSISTENCIA LOCAL (localStorage + RESPALDO EN MEMORIA) Y EN LA NUBE
+         ======================================================================== */
+      function normalizeState(raw) {
+        const src = raw && typeof raw === "object" ? raw : {};
+        const profiles = Array.isArray(src.profiles) ? src.profiles.map(function (p) {
+          const nestedCfg = (p && typeof p.config === "object" && p.config) ||
+                            (p && typeof p.settings === "object" && p.settings) ||
+                            (p && typeof p.configuracion === "object" && p.configuracion) ||
+                            null;
+          const sources = [p, nestedCfg];
+
+          const rawCapital = pickFirstDefined(sources, [
+            "capital", "initialCapital", "capitalInicial", "startingCapital", "baseCapital", "montoInicial"
+          ]);
+          const rawGoal = pickFirstDefined(sources, [
+            "dailyGoalPct", "dailyGoal", "metaDiaria", "metaPorDia", "dailyTargetPct", "goalPct", "metaPct", "targetPct"
+          ]);
+          const rawStart = pickFirstDefined(sources, [
+            "startDate", "inicioSeguimiento", "fechaInicio", "start", "trackingStart"
+          ]);
+          const rawEnd = pickFirstDefined(sources, [
+            "endDate", "evaluarHasta", "fechaFin", "end", "trackingEnd", "evalUntil"
+          ]);
+          const rawDayMode = pickFirstDefined(sources, [
+            "dayMode", "countMode", "modoDias", "comoContarDias", "daysMode"
+          ]);
+          const rawPhoto = pickFirstDefined(sources, [
+            "avatarPhoto", "photo", "avatarUrl", "fotoAvatar", "avatarImage"
+          ]);
+          const rawColor = pickFirstDefined(sources, [
+            "avatarColor", "colorAvatar", "avatarHex", "color", "badgeColor"
+          ]);
+
+          const normalizedMode = (rawDayMode === "calendar" || rawDayMode === "calendario" || rawDayMode === "Días calendario")
+            ? "calendar"
+            : "sessions";
+
+          const parsedCap = Number(rawCapital);
+          const parsedGoal = Number(rawGoal);
+
+          const validPhoto = (typeof rawPhoto === "string" && rawPhoto.indexOf("data:image/") === 0)
+            ? rawPhoto
+            : null;
+
+          return Object.assign({}, p, {
+            id: String(p.id || ("prof_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7))),
+            name: String(p.name || p.nombre || "Sin nombre"),
+            strategy: (p.strategy === "acciones" || p.estrategia === "acciones") ? "acciones" : "opciones",
+            capital: Number.isFinite(parsedCap) ? parsedCap : 0,
+            dailyGoalPct: Number.isFinite(parsedGoal) ? parsedGoal : 0,
+            startDate: normalizeDateValue(rawStart),
+            endDate: normalizeDateValue(rawEnd),
+            dayMode: normalizedMode,
+            avatarPhoto: validPhoto,
+            avatarRemoved: Boolean(p.avatarRemoved),
+            avatarColor: normalizeAvatarColorValue(rawColor),
+            sesionesCumplidas: Number.isFinite(Number(p.sesionesCumplidas)) ? Number(p.sesionesCumplidas) : 0,
+            restantes: Number.isFinite(Number(p.restantes)) ? Number(p.restantes) : 0
+          });
+        }) : [];
+
+        const records = Array.isArray(src.records) ? src.records.map(function (r) {
+          const rawRecType = r.type || r.tipo || "trade";
+          const normType = (rawRecType === "deposit" || rawRecType === "deposito" || rawRecType === "Depósito")
+            ? "deposit"
+            : (rawRecType === "withdrawal" || rawRecType === "retiro" || rawRecType === "Retiro")
+              ? "withdrawal"
+              : "trade";
+          const rawPnl = pickFirstDefined([r], ["pnl", "gp", "gananciaPerdida", "netPnl", "profit", "resultado"]);
+          const rawCost = pickFirstDefined([r], ["cost", "costo", "totalCost", "costoTotal"]);
+          const rawCash = pickFirstDefined([r], ["cashflow", "flujo", "monto", "amount"]);
+
+          return Object.assign({}, r, {
+            id: String(r.id || ("rec_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7))),
+            profileId: String(r.profileId || r.perfilId || ""),
+            date: normalizeDateValue(r.date || r.fecha || ""),
+            type: normType,
+            contract: String(r.contract || r.contrato || r.activo || ""),
+            cost: Number.isFinite(Number(rawCost)) ? Number(rawCost) : 0,
+            pnl: Number.isFinite(Number(rawPnl)) ? Number(rawPnl) : 0,
+            cashflow: Number.isFinite(Number(rawCash)) ? Number(rawCash) : 0,
+            ticker: String(r.ticker || r.simbolo || ""),
+            shares: Number.isFinite(Number(r.shares || r.acciones)) ? Number(r.shares || r.acciones) : 0,
+            buyPrice: Number.isFinite(Number(r.buyPrice || r.precioCompra)) ? Number(r.buyPrice || r.precioCompra) : 0,
+            sellPrice: Number.isFinite(Number(r.sellPrice || r.precioVenta)) ? Number(r.sellPrice || r.precioVenta) : 0,
+            notes: String(r.notes || r.notas || "")
+          });
+        }) : [];
+
+        return { profiles: profiles, records: records };
+      }
+
+      function readLocalCache() {
+        try {
+          const raw = window.localStorage.getItem(STORAGE_KEY);
+          if (!raw) return null;
+          return normalizeState(JSON.parse(raw));
+        } catch (e) {
+          return memoryFallbackState.profiles.length || memoryFallbackState.records.length ? normalizeState(memoryFallbackState) : null;
+        }
+      }
+
+      function writeLocalCache(stateObj) {
+        const clean = normalizeState(stateObj);
+        memoryFallbackState = clean;
+        try {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(clean));
+        } catch (e) {}
+      }
+
+      function setSyncStatus(mode, text) {
+        const pill = document.getElementById("syncIndicator");
+        const label = document.getElementById("syncText");
+        if (!pill || !label) return;
+        pill.classList.remove("state-syncing", "state-saved", "state-offline");
+        if (mode === "syncing") pill.classList.add("state-syncing");
+        else if (mode === "saved") pill.classList.add("state-saved");
+        else pill.classList.add("state-offline");
+        label.textContent = text;
+      }
+
+      function fetchWithTimeout(url, options, timeoutMs) {
+        const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+        const timer = controller ? setTimeout(function () {
+          try { controller.abort(); } catch (e) {}
+        }, timeoutMs || 20000) : null;
+
+        const opts = Object.assign({}, options || {});
+        if (controller) opts.signal = controller.signal;
+
+        return fetch(url, opts).finally(function () {
+          if (timer) clearTimeout(timer);
+        });
+      }
+
+      function syncAllProfilesDerivedStats() {
+        appState.profiles.forEach(function (prof) {
+          const m = computeDashboardMetrics(prof);
+          prof.sesionesCumplidas = m.sessionsCompleted;
+          prof.restantes = m.remainingSessions;
+        });
+      }
+
+      function persistStateAndSync() {
+        syncAllProfilesDerivedStats();
+        writeLocalCache(appState);
+        hasUnsyncedChanges = true;
+        saveToCloud();
+      }
+
+      function saveToCloud() {
+        if (!CLOUD_API_URL) {
+          setSyncStatus("offline", "Modo local (sin nube)");
+          return Promise.resolve();
+        }
+        if (isSavingCloud) {
+          pendingCloudSave = true;
+          return Promise.resolve();
+        }
+
+        isSavingCloud = true;
+        pendingCloudSave = false;
+        setSyncStatus("syncing", "Sincronizando…");
+
+        const stateSnapshot = normalizeState(appState);
+        const payload = JSON.stringify({
+          action: "save",
+          state: stateSnapshot
+        });
+
+        return fetchWithTimeout(CLOUD_API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: payload,
+          redirect: "follow",
+          credentials: "omit"
+        }, 20000)
+          .then(function (res) {
+            if (!res.ok) throw new Error("HTTP " + res.status);
+            return res.json();
+          })
+          .then(function (data) {
+            if (data && data.ok) {
+              hasUnsyncedChanges = false;
+              setSyncStatus("saved", "Guardado en la nube ✓");
+            } else {
+              throw new Error("Respuesta inválida");
+            }
+          })
+          .catch(function () {
+            setSyncStatus("offline", "Sin conexión — guardado local");
+          })
+          .finally(function () {
+            isSavingCloud = false;
+            if (pendingCloudSave) {
+              pendingCloudSave = false;
+              saveToCloud();
+            }
+          });
+      }
+
+      function mergeCloudAndLocalStates(cloudState, localState) {
+        const localById = {};
+        (localState.profiles || []).forEach(function (lp) {
+          localById[lp.id] = lp;
+        });
+
+        const mergedProfiles = (cloudState.profiles || []).map(function (cp) {
+          const lp = localById[cp.id];
+          if (!lp) return cp;
+
+          // La nube manda sobre los datos; nunca sobrescribir una foto local válida con vacío/nulo
+          // salvo que se haya quitado explícitamente (avatarRemoved === true).
+          let resolvedPhoto = cp.avatarPhoto || null;
+          let resolvedRemoved = Boolean(cp.avatarRemoved);
+
+          if (!resolvedPhoto && !resolvedRemoved && lp.avatarPhoto && !lp.avatarRemoved) {
+            resolvedPhoto = lp.avatarPhoto;
+          }
+
+          return Object.assign({}, cp, {
+            avatarPhoto: resolvedPhoto,
+            avatarRemoved: resolvedRemoved,
+            avatarColor: resolvedPhoto ? null : (cp.avatarColor || lp.avatarColor || null)
+          });
+        });
+
+        return normalizeState({
+          profiles: mergedProfiles,
+          records: cloudState.records
+        });
+      }
+
+      function loadFromCloud() {
+        if (!CLOUD_API_URL) {
+          setSyncStatus("offline", "Modo local (sin nube)");
+          return;
+        }
+
+        setSyncStatus("syncing", "Sincronizando…");
+
+        fetchWithTimeout(CLOUD_API_URL, {
+          method: "GET",
+          redirect: "follow",
+          credentials: "omit"
+        }, 20000)
+          .then(function (res) {
+            if (!res.ok) throw new Error("HTTP " + res.status);
+            return res.json();
+          })
+          .then(function (data) {
+            if (!data || !data.ok) throw new Error("Respuesta no válida");
+            const cloudState = normalizeState(data.state);
+            const hasCloudData = cloudState.profiles.length > 0 || cloudState.records.length > 0;
+            const hasLocalData = appState.profiles.length > 0 || appState.records.length > 0;
+
+            if (hasCloudData) {
+              const needsPhotoBackfill = cloudState.profiles.some(function (cp) {
+                const lp = appState.profiles.find(function (p) { return p.id === cp.id; });
+                return !cp.avatarPhoto && !cp.avatarRemoved && lp && lp.avatarPhoto && !lp.avatarRemoved;
+              });
+
+              appState = mergeCloudAndLocalStates(cloudState, appState);
+              syncAllProfilesDerivedStats();
+              writeLocalCache(appState);
+              renderCurrentView();
+
+              if (needsPhotoBackfill || hasUnsyncedChanges) {
+                saveToCloud();
+              } else {
+                setSyncStatus("saved", "Guardado en la nube ✓");
+              }
+            } else if (hasLocalData) {
+              saveToCloud();
+            } else {
+              setSyncStatus("saved", "Guardado en la nube ✓");
+            }
+          })
+          .catch(function () {
+            setSyncStatus("offline", "Sin conexión — guardado local");
+          });
+      }
+
+      window.addEventListener("online", function () {
+        if (hasUnsyncedChanges) {
+          saveToCloud();
+        } else {
+          loadFromCloud();
+        }
+      });
+
+      /* ========================================================================
+         4. UTILIDADES DE FORMATO Y FECHAS
+         ======================================================================== */
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById("toast");
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.add("is-visible");
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          el.classList.remove("is-visible");
+        }, 2600);
+      }
+
+      function escapeHtml(str) {
+        return String(str == null ? "" : str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function formatUSD(num, withSign) {
+        const val = Number.isFinite(Number(num)) ? Number(num) : 0;
+        const abs = Math.abs(val).toLocaleString("en-US", {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2
+        });
+        if (withSign) {
+          return (val > 0 ? "+USD " : val < 0 ? "-USD " : "USD ") + abs;
+        }
+        return (val < 0 ? "-USD " : "USD ") + abs;
+      }
+
+      function formatShortUSD(num) {
+        const val = Number(num) || 0;
+        if (val >= 1000000) return "$" + (val / 1000000).toFixed(val % 1000000 === 0 ? 0 : 1) + "M";
+        if (val >= 1000) return "$" + Math.round(val).toLocaleString("en-US");
+        return "$" + val.toFixed(0);
+      }
+
+      function formatDateDDMMYYYY(isoStr) {
+        if (!isoStr || !/^\d{4}-\d{2}-\d{2}$/.test(isoStr)) return "—";
+        const parts = isoStr.split("-");
+        return parts[2] + "/" + parts[1] + "/" + parts[0];
+      }
+
+      function todayISO() {
+        const d = new Date();
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, "0");
+        const day = String(d.getDate()).padStart(2, "0");
+        return y + "-" + m + "-" + day;
+      }
+
+      function parseISODate(isoStr) {
+        if (!isoStr || !/^\d{4}-\d{2}-\d{2}$/.test(isoStr)) return null;
+        const parts = isoStr.split("-").map(Number);
+        return new Date(parts[0], parts[1] - 1, parts[2], 12, 0, 0);
+      }
+
+      function toISODate(dateObj) {
+        const y = dateObj.getFullYear();
+        const m = String(dateObj.getMonth() + 1).padStart(2, "0");
+        const d = String(dateObj.getDate()).padStart(2, "0");
+        return y + "-" + m + "-" + d;
+      }
+
+      function addTradingDaysISO(baseIso, daysToAdd, dayMode) {
+        const start = parseISODate(baseIso) || new Date();
+        const d = new Date(start.getTime());
+        const n = Math.max(0, Math.round(daysToAdd || 0));
+        if (n === 0) return toISODate(d);
+
+        if (dayMode === "calendar") {
+          d.setDate(d.getDate() + n);
+          return toISODate(d);
+        }
+
+        let added = 0;
+        while (added < n) {
+          d.setDate(d.getDate() + 1);
+          const dow = d.getDay();
+          if (dow !== 0 && dow !== 6) {
+            added++;
+          }
+        }
+        return toISODate(d);
+      }
+
+      function avatarGradient(str) {
+        const palette = [
+          "linear-gradient(135deg, #2563eb, #3b82f6)",
+          "linear-gradient(135deg, #ff3b30, #ff6b5e)",
+          "linear-gradient(135deg, #7c3aed, #9333ea)",
+          "linear-gradient(135deg, #ff4d4d, #e11d48)"
+        ];
+        let hash = 0;
+        const s = String(str || "P");
+        for (let i = 0; i < s.length; i++) {
+          hash = (hash * 31 + s.charCodeAt(i)) >>> 0;
+        }
+        return palette[hash % palette.length];
+      }
+
+      function renderAvatarVisual(el, name, avatarPhoto, avatarColor) {
+        if (!el) return;
+        const initial = String(name || "P").trim().charAt(0).toUpperCase() || "P";
+        if (avatarPhoto) {
+          el.style.background = "#181820";
+          el.innerHTML = '<img src="' + escapeHtml(avatarPhoto) + '" alt="Avatar de ' + escapeHtml(name || "perfil") + '">';
+        } else {
+          el.style.background = avatarColor || avatarGradient(name);
+          el.textContent = initial;
+        }
+      }
+
+      function renderAvatarSwatches() {
+        const container = document.getElementById("avatarColorSwatches");
+        if (!container) return;
+        let html = "";
+        AVATAR_COLOR_PALETTE.forEach(function (item) {
+          const isSelected = !modalAvatarPhoto && modalAvatarColor && modalAvatarColor.toLowerCase() === item.hex.toLowerCase();
+          html +=
+            '<button type="button" class="avatar-swatch' + (isSelected ? " is-selected" : "") + '" ' +
+              'data-avatar-hex="' + item.hex + '" ' +
+              'title="' + escapeHtml(item.name) + '" ' +
+              'aria-label="' + escapeHtml(item.name) + '" ' +
+              'style="width:54px;height:54px;min-width:54px;min-height:54px;flex:0 0 54px;border-radius:50%;background:' + item.hex + ';"></button>';
+        });
+        container.innerHTML = html;
+
+        container.querySelectorAll(".avatar-swatch").forEach(function (btn) {
+          btn.addEventListener("click", function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            if (modalAvatarPhoto) {
+              modalAvatarRemoved = true;
+            }
+            modalAvatarPhoto = null;
+            modalAvatarColor = btn.getAttribute("data-avatar-hex");
+            updateAvatarEditorUI();
+          });
+        });
+      }
+
+      function updateAvatarEditorUI() {
+        const preview = document.getElementById("profAvatarPreview");
+        const nameInput = document.getElementById("profName");
+        const removeBtn = document.getElementById("btnRemoveAvatarPhoto");
+        const currentName = nameInput && nameInput.value.trim() ? nameInput.value.trim() : "P";
+        renderAvatarVisual(preview, currentName, modalAvatarPhoto, modalAvatarColor);
+        if (removeBtn) {
+          removeBtn.style.display = modalAvatarPhoto ? "inline-flex" : "none";
+        }
+        renderAvatarSwatches();
+      }
+
+      function compressAvatarFile(file, callback) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+          const img = new Image();
+          img.onload = function () {
+            // Redimensionar a <= 192px JPEG (calidad ~0.72) para mantener el dataURL ligero (~8-14 KB),
+            // muy por debajo del límite de 50,000 caracteres por celda en Google Sheets.
+            const maxDim = 192;
+            const canvas = document.createElement("canvas");
+            canvas.width = maxDim;
+            canvas.height = maxDim;
+            const ctx = canvas.getContext("2d");
+
+            const srcW = img.width || maxDim;
+            const srcH = img.height || maxDim;
+            const side = Math.min(srcW, srcH);
+            const sx = Math.floor((srcW - side) / 2);
+            const sy = Math.floor((srcH - side) / 2);
+
+            ctx.fillStyle = "#111116";
+            ctx.fillRect(0, 0, maxDim, maxDim);
+            ctx.drawImage(img, sx, sy, side, side, 0, 0, maxDim, maxDim);
+
+            let dataUrl = canvas.toDataURL("image/jpeg", 0.72);
+            if (dataUrl.length > 36000) {
+              dataUrl = canvas.toDataURL("image/jpeg", 0.55);
+            }
+            callback(dataUrl);
+          };
+          img.onerror = function () {
+            showToast("No se pudo procesar la imagen seleccionada.");
+          };
+          img.src = ev.target.result;
+        };
+        reader.onerror = function () {
+          showToast("No se pudo leer el archivo de imagen.");
+        };
+        reader.readAsDataURL(file);
+      }
+
+      /* ========================================================================
+         5. GESTIÓN ÚNICA DE MODALES (NUNCA DOS ABIERTOS A LA VEZ)
+         ======================================================================== */
+      function closeAllModals() {
+        document.querySelectorAll(".modal-backdrop").forEach(function (m) {
+          m.classList.remove("is-open");
+        });
+        pendingConfirmCallback = null;
+      }
+
+      function openModal(modalId) {
+        closeAllModals();
+        const target = document.getElementById(modalId);
+        if (target) {
+          target.classList.add("is-open");
+        }
+      }
+
+      function askConfirmation(title, message, onConfirm) {
+        const titleEl = document.getElementById("confirmModalTitle");
+        const msgEl = document.getElementById("confirmModalMessage");
+        if (titleEl) titleEl.textContent = title || "Confirmar acción";
+        if (msgEl) msgEl.textContent = message || "¿Deseas continuar?";
+        openModal("confirmModal");
+        pendingConfirmCallback = typeof onConfirm === "function" ? onConfirm : null;
+      }
+
+      /* ========================================================================
+         6. CÁLCULOS FINANCIEROS Y MÉTRICA DINÁMICA "CAMINO A $1,000,000"
+         ======================================================================== */
+      function getActiveProfile() {
+        if (!activeProfileId) return null;
+        return appState.profiles.find(function (p) { return p.id === activeProfileId; }) || null;
+      }
+
+      function getProfileRecords(profileId) {
+        return appState.records.filter(function (r) { return r.profileId === profileId; });
+      }
+
+      function isTradingRecord(r) {
+        return r.type !== "deposit" && r.type !== "withdrawal";
+      }
+
+      function computeDashboardMetrics(profile) {
+        const capital = Math.max(0, Number(profile.capital) || 0);
+        const dailyPct = Math.max(0, Number(profile.dailyGoalPct) || 0);
+        const rate = dailyPct / 100;
+        const startDate = profile.startDate || "";
+        const endDate = profile.endDate || "";
+        const dayMode = profile.dayMode === "calendar" ? "calendar" : "sessions";
+
+        const allRecords = getProfileRecords(profile.id).slice().sort(function (a, b) {
+          return String(a.date).localeCompare(String(b.date));
+        });
+
+        const includedRecords = allRecords.filter(function (r) {
+          if (startDate && r.date && r.date < startDate) return false;
+          if (endDate && r.date && r.date > endDate) return false;
+          return true;
+        });
+
+        let totalTradingPnl = 0;
+        let totalNetCashflow = 0;
+        const dailyTradingMap = {};
+
+        includedRecords.forEach(function (r) {
+          if (r.type === "deposit") {
+            totalNetCashflow += Math.abs(Number(r.cashflow) || 0);
+          } else if (r.type === "withdrawal") {
+            totalNetCashflow -= Math.abs(Number(r.cashflow) || 0);
+          } else {
+            const pnl = Number(r.pnl) || 0;
+            totalTradingPnl += pnl;
+            if (r.date) {
+              dailyTradingMap[r.date] = (dailyTradingMap[r.date] || 0) + pnl;
+            }
+          }
+        });
+
+        const uniqueDates = Object.keys(dailyTradingMap).sort();
+        const sessionsCount = uniqueDates.length;
+        const adjustedBalance = capital + totalTradingPnl;
+        const realBalance = adjustedBalance + totalNetCashflow;
+
+        const targetBalance = capital > 0
+          ? capital * Math.pow(1 + rate, sessionsCount)
+          : 0;
+
+        const diffUsd = adjustedBalance - targetBalance;
+        const diffPct = targetBalance > 0 ? (diffUsd / targetBalance) * 100 : 0;
+        const equivDays = (capital > 0 && rate > 0 && adjustedBalance > 0)
+          ? (Math.log(adjustedBalance / capital) / Math.log(1 + rate)) - sessionsCount
+          : 0;
+
+        // Sesiones cumplidas vs pendientes día por día según el plan
+        let sessionsCompleted = 0;
+        const sessionEvaluations = uniqueDates.map(function (dateKey, idx) {
+          const expectedGain = capital * Math.pow(1 + rate, idx) * rate;
+          const actualGain = dailyTradingMap[dateKey] || 0;
+          const met = actualGain + 1e-9 >= expectedGain;
+          if (met) sessionsCompleted++;
+          return {
+            index: idx + 1,
+            date: dateKey,
+            expectedGain: expectedGain,
+            actualGain: actualGain,
+            met: met,
+            missing: Math.max(0, expectedGain - actualGain)
+          };
+        });
+
+        // Plan base fijo desde capital inicial: total de sesiones del plan y restantes
+        let totalPlanSessions = 0;
+        let remainingSessions = 0;
+        let invalidConfig = capital <= 0 || rate <= 0;
+        if (!invalidConfig) {
+          if (capital >= TARGET_MILLION) {
+            totalPlanSessions = 0;
+          } else {
+            totalPlanSessions = Math.ceil(Math.log(TARGET_MILLION / capital) / Math.log(1 + rate));
+          }
+          remainingSessions = Math.max(0, totalPlanSessions - sessionsCompleted);
+        }
+
+        const totalRoadSessions = totalPlanSessions;
+
+        // Saldo del plan en la sesión actual (saldo inicial de la próxima sesión del plan)
+        const planBalanceAtCompleted = capital * Math.pow(1 + rate, sessionsCompleted);
+        const cushionDiff = realBalance - planBalanceAtCompleted;
+        const drawdownCushion = Math.max(0, cushionDiff);
+        const drawdownShortfall = cushionDiff < 0 ? Math.abs(cushionDiff) : 0;
+
+        // Evaluación del día actual o última sesión
+        const today = todayISO();
+        const latestDate = uniqueDates.length ? uniqueDates[uniqueDates.length - 1] : "";
+        let todayEval = null;
+        let expectedToday = capital * Math.pow(1 + rate, sessionsCompleted) * rate;
+        let actualToday = 0;
+
+        if (uniqueDates.indexOf(today) !== -1) {
+          todayEval = sessionEvaluations.find(function (s) { return s.date === today; });
+          expectedToday = todayEval.expectedGain;
+          actualToday = todayEval.actualGain;
+        } else if (latestDate) {
+          const lastEval = sessionEvaluations[sessionEvaluations.length - 1];
+          if (!lastEval.met) {
+            todayEval = lastEval;
+          }
+        }
+
+        // Fecha proyectada para llegar a $1,000,000 (hoy o última fecha + sesiones restantes en días hábiles)
+        let baseAnchorDate = today;
+        if (latestDate && latestDate > baseAnchorDate) {
+          baseAnchorDate = latestDate;
+        }
+        const projectedIso = invalidConfig
+          ? ""
+          : addTradingDaysISO(baseAnchorDate, remainingSessions, dayMode);
+
+        // Serie histórica para gráfica "Tu avance frente al plan"
+        const chartSeries = [
+          {
+            label: "Inicio",
+            date: startDate || "Inicio",
+            adjusted: capital,
+            target: capital,
+            real: capital
+          }
+        ];
+
+        let runPnl = 0;
+        let runCash = 0;
+        let runSessions = 0;
+        const allDatesSet = {};
+        includedRecords.forEach(function (r) {
+          if (r.date) allDatesSet[r.date] = true;
+        });
+        const sortedAllDates = Object.keys(allDatesSet).sort();
+
+        sortedAllDates.forEach(function (dKey) {
+          const dayRecs = includedRecords.filter(function (r) { return r.date === dKey; });
+          let hadTrade = false;
+          dayRecs.forEach(function (r) {
+            if (r.type === "deposit") {
+              runCash += Math.abs(Number(r.cashflow) || 0);
+            } else if (r.type === "withdrawal") {
+              runCash -= Math.abs(Number(r.cashflow) || 0);
+            } else {
+              runPnl += Number(r.pnl) || 0;
+              hadTrade = true;
+            }
+          });
+          if (hadTrade) runSessions++;
+          chartSeries.push({
+            label: dKey,
+            date: dKey,
+            adjusted: capital + runPnl,
+            target: capital * Math.pow(1 + rate, runSessions),
+            real: capital + runPnl + runCash
+          });
+        });
+
+        return {
+          capital: capital,
+          dailyPct: dailyPct,
+          rate: rate,
+          startDate: startDate,
+          endDate: endDate,
+          dayMode: dayMode,
+          allRecords: allRecords,
+          includedRecords: includedRecords,
+          totalTradingPnl: totalTradingPnl,
+          totalNetCashflow: totalNetCashflow,
+          adjustedBalance: adjustedBalance,
+          realBalance: realBalance,
+          targetBalance: targetBalance,
+          diffUsd: diffUsd,
+          diffPct: diffPct,
+          equivDays: equivDays,
+          sessionsCount: sessionsCount,
+          sessionsCompleted: sessionsCompleted,
+          totalPlanSessions: totalPlanSessions,
+          remainingSessions: remainingSessions,
+          totalRoadSessions: totalRoadSessions,
+          planBalanceAtCompleted: planBalanceAtCompleted,
+          drawdownCushion: drawdownCushion,
+          drawdownShortfall: drawdownShortfall,
+          expectedToday: expectedToday,
+          actualToday: actualToday,
+          todayEval: todayEval,
+          projectedIso: projectedIso,
+          baseAnchorDate: baseAnchorDate,
+          invalidConfig: invalidConfig,
+          chartSeries: chartSeries
+        };
+      }
+
+      /* ========================================================================
+         7. RENDERIZADO DE PANTALLA 1 (PERFILES)
+         ======================================================================== */
+      function renderProfilesGrid() {
+        const grid = document.getElementById("profilesGrid");
+        const badge = document.getElementById("profilesCountBadge");
+        if (!grid) return;
+
+        const count = appState.profiles.length;
+        if (badge) {
+          badge.textContent = count === 1 ? "1 persona" : count + " personas";
+        }
+
+        if (count === 0) {
+          grid.innerHTML =
+            '<div class="empty-state-card">' +
+              '<div class="empty-state-title">Aún no hay perfiles creados</div>' +
+              '<div class="empty-state-desc">Crea tu primer perfil para configurar su capital inicial, estrategia y comenzar a registrar tus operaciones.</div>' +
+              '<button type="button" class="btn btn-primary" id="btnEmptyCreateProfile">+ Agregar persona</button>' +
+            '</div>';
+
+          const emptyBtn = document.getElementById("btnEmptyCreateProfile");
+          if (emptyBtn) {
+            emptyBtn.addEventListener("click", function () {
+              openCreateProfileModal();
+            });
+          }
+          return;
+        }
+
+        let html = "";
+        appState.profiles.forEach(function (prof) {
+          const initial = String(prof.name || "P").trim().charAt(0).toUpperCase() || "P";
+          const isAcciones = prof.strategy === "acciones";
+          const stratLabel = isAcciones ? "Compra/Venta de Acciones" : "Opciones";
+          const stratClass = isAcciones ? "is-acciones" : "is-opciones";
+          const recCount = getProfileRecords(prof.id).length;
+          const capDisplay = formatUSD(prof.capital || 0, false);
+          const avatarStyle = prof.avatarPhoto
+            ? 'background:#181820;'
+            : 'background:' + escapeHtml(prof.avatarColor || avatarGradient(prof.name)) + ';';
+          const avatarInner = prof.avatarPhoto
+            ? '<img src="' + escapeHtml(prof.avatarPhoto) + '" alt="Avatar de ' + escapeHtml(prof.name) + '">'
+            : escapeHtml(initial);
+
+          html +=
+            '<article class="profile-card">' +
+              '<div class="profile-card-top">' +
+                '<div class="profile-avatar" style="' + avatarStyle + '">' + avatarInner + '</div>' +
+                '<div class="profile-card-actions">' +
+                  '<button type="button" class="btn btn-ghost btn-sm" data-action="edit-profile" data-id="' + escapeHtml(prof.id) + '">Editar</button>' +
+                  '<button type="button" class="btn btn-danger btn-sm" data-action="delete-profile" data-id="' + escapeHtml(prof.id) + '">Eliminar</button>' +
+                '</div>' +
+              '</div>' +
+              '<div>' +
+                '<h3 class="profile-name">' + escapeHtml(prof.name) + '</h3>' +
+                '<div class="profile-meta-row">' +
+                  '<span class="strategy-badge ' + stratClass + '">' + stratLabel + '</span>' +
+                  '<span class="profile-subtext">' + capDisplay + ' · ' + recCount + (recCount === 1 ? ' registro' : ' registros') + '</span>' +
+                '</div>' +
+              '</div>' +
+              '<button type="button" class="btn btn-primary btn-block" data-action="open-profile" data-id="' + escapeHtml(prof.id) + '">' +
+                'Abrir bitácora →' +
+              '</button>' +
+            '</article>';
+        });
+
+        html +=
+          '<button type="button" class="add-profile-tile" id="btnAddProfileTile">' +
+            '<span class="add-plus">+</span>' +
+            '<span class="add-tile-title">Agregar persona</span>' +
+            '<span class="add-tile-sub">Un nuevo espacio de trading</span>' +
+          '</button>';
+
+        grid.innerHTML = html;
+
+        const tileBtn = document.getElementById("btnAddProfileTile");
+        if (tileBtn) {
+          tileBtn.addEventListener("click", function () {
+            openCreateProfileModal();
+          });
+        }
+
+        grid.querySelectorAll("[data-action='open-profile']").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            openProfileDashboard(btn.getAttribute("data-id"));
+          });
+        });
+
+        grid.querySelectorAll("[data-action='edit-profile']").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            openEditProfileModal(btn.getAttribute("data-id"));
+          });
+        });
+
+        grid.querySelectorAll("[data-action='delete-profile']").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            const id = btn.getAttribute("data-id");
+            const prof = appState.profiles.find(function (p) { return p.id === id; });
+            if (!prof) return;
+            askConfirmation(
+              "Eliminar perfil",
+              "¿Deseas eliminar el perfil \"" + prof.name + "\" y todos sus registros? Esta acción no se puede deshacer.",
+              function () {
+                appState.profiles = appState.profiles.filter(function (p) { return p.id !== id; });
+                appState.records = appState.records.filter(function (r) { return r.profileId !== id; });
+                if (activeProfileId === id) {
+                  activeProfileId = null;
+                  switchMainView("home");
+                }
+                persistStateAndSync();
+                renderProfilesGrid();
+                showToast("Perfil eliminado");
+              }
+            );
+          });
+        });
+      }
+
+      /* ========================================================================
+         8. MODALES DE CREAR / EDITAR PERFIL
+         ======================================================================== */
+      function setModalStrategy(strat) {
+        selectedModalStrategy = strat === "acciones" ? "acciones" : "opciones";
+        document.querySelectorAll("#strategyPicker .strategy-option").forEach(function (opt) {
+          opt.classList.toggle("is-selected", opt.getAttribute("data-strategy") === selectedModalStrategy);
+        });
+      }
+
+      function openCreateProfileModal() {
+        document.getElementById("profileModalTitle").textContent = "Agregar persona";
+        document.getElementById("btnSaveProfile").textContent = "Guardar perfil";
+        document.getElementById("editingProfileId").value = "";
+        document.getElementById("profName").value = "";
+        document.getElementById("profCapital").value = "";
+        document.getElementById("profDailyGoal").value = "";
+        document.getElementById("profStartDate").value = "";
+        document.getElementById("profEndDate").value = "";
+        document.getElementById("profDayMode").value = "sessions";
+        document.getElementById("newProfileConfigFields").style.display = "flex";
+        modalAvatarPhoto = null;
+        modalAvatarColor = null;
+        modalAvatarRemoved = false;
+        const avatarInput = document.getElementById("avatarPhotoInput");
+        if (avatarInput) avatarInput.value = "";
+        setModalStrategy("opciones");
+        updateAvatarEditorUI();
+        openModal("profileModal");
+      }
+
+      function openEditProfileModal(profileId) {
+        const prof = appState.profiles.find(function (p) { return p.id === profileId; });
+        if (!prof) return;
+        document.getElementById("profileModalTitle").textContent = "Editar perfil";
+        document.getElementById("btnSaveProfile").textContent = "Guardar cambios";
+        document.getElementById("editingProfileId").value = prof.id;
+        document.getElementById("profName").value = prof.name;
+        document.getElementById("newProfileConfigFields").style.display = "none";
+        modalAvatarPhoto = prof.avatarPhoto || null;
+        modalAvatarColor = normalizeAvatarColorValue(prof.avatarColor);
+        modalAvatarRemoved = Boolean(prof.avatarRemoved);
+        const avatarInput = document.getElementById("avatarPhotoInput");
+        if (avatarInput) avatarInput.value = "";
+        setModalStrategy(prof.strategy);
+        updateAvatarEditorUI();
+        openModal("profileModal");
+      }
+
+      /* ========================================================================
+         9. NAVEGACIÓN ENTRE VISTAS Y TAB BAR iOS
+         ======================================================================== */
+      function updateTabbarActive(tabName) {
+        document.querySelectorAll(".ios-tabbar .tab-btn").forEach(function (btn) {
+          btn.classList.toggle("is-active", btn.getAttribute("data-tab") === tabName);
+        });
+      }
+
+      function switchMainView(viewName) {
+        const homeEl = document.getElementById("viewHome");
+        const dashEl = document.getElementById("viewDashboard");
+        if (viewName === "dashboard" && getActiveProfile()) {
+          homeEl.classList.remove("is-active");
+          dashEl.classList.add("is-active");
+          updateTabbarActive("resumen");
+        } else {
+          dashEl.classList.remove("is-active");
+          homeEl.classList.add("is-active");
+          updateTabbarActive("perfiles");
+        }
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      function openProfileDashboard(profileId) {
+        const prof = appState.profiles.find(function (p) { return p.id === profileId; });
+        if (!prof) return;
+        activeProfileId = prof.id;
+        lastRemainingSessions = null;
+
+        // Mantener Configuración cerrada por defecto al entrar a la bitácora
+        const cfgBody = document.getElementById("configBody");
+        const cfgBtn = document.getElementById("btnToggleConfig");
+        const cfgChev = document.getElementById("configChevron");
+        if (cfgBody) cfgBody.classList.remove("is-open");
+        if (cfgBtn) cfgBtn.setAttribute("aria-expanded", "false");
+        if (cfgChev) cfgChev.textContent = "▾";
+
+        try {
+          resetRecordForm();
+          renderDashboard();
+        } catch (err) {
+          console.error("Error al renderizar dashboard:", err);
+        }
+        switchMainView("dashboard");
+      }
+
+      function renderCurrentView() {
+        renderProfilesGrid();
+        if (getActiveProfile()) {
+          renderDashboard();
+        } else {
+          switchMainView("home");
+        }
+      }
+
+      /* ========================================================================
+         10. RENDERIZADO DEL DASHBOARD DEL PERFIL
+         ======================================================================== */
+      function renderDashboard() {
+        const prof = getActiveProfile();
+        if (!prof) return;
+
+        // Encabezado
+        const dashAvatar = document.getElementById("dashProfileAvatar");
+        renderAvatarVisual(dashAvatar, prof.name, prof.avatarPhoto, prof.avatarColor);
+        document.getElementById("dashProfileName").textContent = prof.name;
+        const stratBadge = document.getElementById("dashStrategyBadge");
+        const isAcciones = prof.strategy === "acciones";
+        stratBadge.textContent = isAcciones ? "Compra/Venta de Acciones" : "Opciones";
+        stratBadge.className = "strategy-badge " + (isAcciones ? "is-acciones" : "is-opciones");
+
+        // Campos de configuración
+        document.getElementById("cfgCapital").value = prof.capital > 0 ? prof.capital : "";
+        document.getElementById("cfgDailyGoal").value = prof.dailyGoalPct > 0 ? prof.dailyGoalPct : "";
+        document.getElementById("cfgStartDate").value = prof.startDate || "";
+        document.getElementById("cfgDayMode").value = prof.dayMode || "sessions";
+        document.getElementById("cfgEndDate").value = prof.endDate || "";
+
+        // Ajustar tipo de formulario según estrategia del perfil
+        updateRecordFormVisibility();
+
+        // Calcular métricas en vivo
+        const m = computeDashboardMetrics(prof);
+
+        // KPIs
+        document.getElementById("kpiRealBalance").textContent = formatUSD(m.realBalance, false);
+        document.getElementById("kpiRealSub").textContent =
+          "G/P: " + formatUSD(m.totalTradingPnl, true) + " · Flujos netos: " + formatUSD(m.totalNetCashflow, false);
+
+        document.getElementById("kpiTargetBalance").textContent = formatUSD(m.targetBalance, false);
+        document.getElementById("kpiTargetSub").textContent =
+          m.sessionsCount + (m.sessionsCount === 1 ? " sesión registrada" : " sesiones registradas") +
+          " · meta " + m.dailyPct.toFixed(2) + "%";
+
+        const diffLabelEl = document.getElementById("kpiDiffLabel");
+        const diffPctEl = document.getElementById("kpiDiffPct");
+        diffLabelEl.textContent = m.diffUsd >= 0 ? "Por encima de la meta" : "Por debajo de la meta";
+        diffPctEl.textContent = (m.diffPct > 0 ? "+" : "") + m.diffPct.toFixed(2) + "%";
+        diffPctEl.className = "kpi-value " + (m.diffUsd > 0 ? "is-positive" : m.diffUsd < 0 ? "is-negative" : "");
+        document.getElementById("kpiDiffSub").textContent =
+          (m.diffUsd >= 0 ? "Ventaja: " : "Diferencia: ") + formatUSD(m.diffUsd, true) +
+          " · Ajustado: " + formatUSD(m.adjustedBalance, false);
+
+        const equivEl = document.getElementById("kpiEquivDays");
+        equivEl.textContent = (m.equivDays > 0 ? "+" : "") + m.equivDays.toFixed(2);
+        equivEl.className = "kpi-value " + (m.equivDays > 0 ? "is-positive" : m.equivDays < 0 ? "is-negative" : "");
+        document.getElementById("kpiEquivSub").textContent =
+          (m.equivDays >= 0 ? "Días de ventaja" : "Días de rezago") +
+          " al ritmo de " + m.dailyPct.toFixed(2) + "%";
+
+        // Gráfica "Tu avance frente al plan"
+        renderProgressChart(m);
+
+        // Sección dinámica "Camino a $1,000,000"
+        renderMillionSection(m);
+
+        // Tabla "Plan diario hipotético"
+        renderHypotheticalPlanTable(m);
+
+        // Historial de registros
+        renderHistorySection(m);
+      }
+
+      /* ========================================================================
+         11. GRÁFICA "TU AVANCE FRENTE AL PLAN" (SVG INTERACTIVA)
+         ======================================================================== */
+      function renderProgressChart(m) {
+        const box = document.getElementById("progressChartBox");
+        const tooltip = document.getElementById("progressChartTooltip");
+        const footer = document.getElementById("progressChartFooter");
+        if (!box) return;
+
+        if (tooltip) tooltip.classList.remove("is-visible");
+
+        const series = m.chartSeries;
+        if (!series || series.length <= 1) {
+          box.innerHTML =
+            '<div style="padding:28px 12px;text-align:center;color:#9aa0b2;font-size:14px;">' +
+              'Registra tu primera operación para visualizar tu curva frente al plan.' +
+            '</div>';
+          if (footer) {
+            footer.textContent = "0 fechas con operaciones registradas.";
+          }
+          return;
+        }
+
+        const W = 560;
+        const H = 240;
+        const padL = 62;
+        const padR = 18;
+        const padT = 18;
+        const padB = 32;
+        const plotW = W - padL - padR;
+        const plotH = H - padT - padB;
+
+        let minVal = Infinity;
+        let maxVal = -Infinity;
+        series.forEach(function (pt) {
+          [pt.adjusted, pt.target, pt.real].forEach(function (v) {
+            if (v < minVal) minVal = v;
+            if (v > maxVal) maxVal = v;
+          });
+        });
+        if (minVal === maxVal) {
+          minVal = Math.max(0, minVal - 50);
+          maxVal = maxVal + 50;
+        }
+        const span = maxVal - minVal;
+        minVal = Math.max(0, minVal - span * 0.08);
+        maxVal = maxVal + span * 0.1;
+
+        function getX(idx) {
+          return padL + (idx / (series.length - 1)) * plotW;
+        }
+        function getY(val) {
+          return padT + plotH - ((val - minVal) / (maxVal - minVal)) * plotH;
+        }
+
+        let gridSvg = "";
+        const ticks = 4;
+        for (let i = 0; i <= ticks; i++) {
+          const val = minVal + ((maxVal - minVal) * i) / ticks;
+          const y = getY(val);
+          gridSvg += '<line x1="' + padL + '" y1="' + y.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + y.toFixed(1) + '" stroke="rgba(255,255,255,0.09)" stroke-width="1"/>';
+          gridSvg += '<text x="' + (padL - 8) + '" y="' + (y + 4).toFixed(1) + '" fill="#9aa0b2" font-size="11.5" text-anchor="end">' + formatShortUSD(val) + '</text>';
+        }
+
+        const ptsAdjusted = series.map(function (pt, idx) { return getX(idx).toFixed(1) + "," + getY(pt.adjusted).toFixed(1); }).join(" ");
+        const ptsTarget = series.map(function (pt, idx) { return getX(idx).toFixed(1) + "," + getY(pt.target).toFixed(1); }).join(" ");
+        const ptsReal = series.map(function (pt, idx) { return getX(idx).toFixed(1) + "," + getY(pt.real).toFixed(1); }).join(" ");
+
+        let dotsSvg = "";
+        series.forEach(function (pt, idx) {
+          const cx = getX(idx).toFixed(1);
+          const cyAdj = getY(pt.adjusted).toFixed(1);
+          const cyTgt = getY(pt.target).toFixed(1);
+          dotsSvg += '<circle cx="' + cx + '" cy="' + cyTgt + '" r="3.5" fill="#3b82f6"/>';
+          dotsSvg += '<circle cx="' + cx + '" cy="' + cyAdj + '" r="4.5" fill="#ffffff" stroke="#000000" stroke-width="1.5"/>';
+          dotsSvg += '<circle class="prog-hit" data-idx="' + idx + '" cx="' + cx + '" cy="' + cyAdj + '" r="16" fill="transparent" style="cursor:pointer;"/>';
+        });
+
+        const firstLabel = series[0].label;
+        const lastLabel = series[series.length - 1].label;
+        const xAxisSvg =
+          '<text x="' + padL + '" y="' + (H - 8) + '" fill="#9aa0b2" font-size="11.5" text-anchor="start">' + escapeHtml(firstLabel) + '</text>' +
+          '<text x="' + (W - padR) + '" y="' + (H - 8) + '" fill="#9aa0b2" font-size="11.5" text-anchor="end">' + escapeHtml(lastLabel) + '</text>';
+
+        box.innerHTML =
+          '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Gráfica de avance frente al plan">' +
+            gridSvg +
+            '<polyline fill="none" stroke="#ff6b5e" stroke-width="2" stroke-opacity="0.75" points="' + ptsReal + '"/>' +
+            '<polyline fill="none" stroke="#3b82f6" stroke-width="2.5" stroke-dasharray="5,4" points="' + ptsTarget + '"/>' +
+            '<polyline fill="none" stroke="#ffffff" stroke-width="2.8" points="' + ptsAdjusted + '"/>' +
+            dotsSvg +
+            xAxisSvg +
+          '</svg>';
+
+        box.querySelectorAll(".prog-hit").forEach(function (hit) {
+          hit.addEventListener("click", function () {
+            const idx = Number(hit.getAttribute("data-idx"));
+            const pt = series[idx];
+            if (!pt || !tooltip) return;
+            tooltip.innerHTML =
+              '<strong>' + escapeHtml(pt.date) + '</strong> · Ajustado: <strong>' + formatUSD(pt.adjusted) +
+              '</strong> · Meta: <strong>' + formatUSD(pt.target) + '</strong>';
+            tooltip.classList.add("is-visible");
+          });
+        });
+
+        if (footer) {
+          const cutText = m.endDate ? "Corte: " + m.endDate + ". " : "";
+          footer.textContent =
+            cutText + m.sessionsCount + (m.sessionsCount === 1 ? " fecha con operaciones." : " fechas con operaciones.") +
+            " Diferencia frente a meta: " + (m.diffPct >= 0 ? "+" : "") + m.diffPct.toFixed(2) + "%.";
+        }
+      }
+
+      /* ========================================================================
+         12. SECCIÓN DINÁMICA "CAMINO A $1,000,000" + FLIP-CLOCK ANIMADO
+         ======================================================================== */
+      function renderFlipOdometer(targetNum) {
+        const container = document.getElementById("millionFlipOdometer");
+        if (!container) return;
+
+        const cleanTarget = Math.max(0, Math.round(Number(targetNum) || 0));
+        const strDigits = String(cleanTarget).split("");
+        const shouldAnimate = lastRemainingSessions !== null && lastRemainingSessions !== cleanTarget;
+
+        container.innerHTML = strDigits.map(function (ch) {
+          return '<span class="flip-digit' + (shouldAnimate ? " is-flipping" : "") + '">' + escapeHtml(ch) + '</span>';
+        }).join("");
+
+        if (shouldAnimate) {
+          const oldVal = lastRemainingSessions;
+          const digits = container.querySelectorAll(".flip-digit");
+          const oldStr = String(oldVal).padStart(strDigits.length, "0").split("");
+          digits.forEach(function (el, i) {
+            el.textContent = oldStr[i] || "0";
+            setTimeout(function () {
+              el.textContent = strDigits[i];
+            }, 340);
+            setTimeout(function () {
+              el.classList.remove("is-flipping");
+            }, 920);
+          });
+        }
+
+        lastRemainingSessions = cleanTarget;
+      }
+
+      function renderMillionSection(m) {
+        const unitLabel = document.getElementById("millionUnitLabel");
+        const projDateEl = document.getElementById("millionProjectedDate");
+        const cushionLineEl = document.getElementById("millionCushionLine");
+        const contextNoteEl = document.getElementById("millionContextNote");
+        const statsLineEl = document.getElementById("millionStatsLine");
+        const bannerEl = document.getElementById("todaySessionBanner");
+        const milestonesEl = document.getElementById("millionMilestonesRow");
+        const chartBox = document.getElementById("millionChartBox");
+        const tooltipEl = document.getElementById("millionChartTooltip");
+
+        if (tooltipEl) tooltipEl.classList.remove("is-visible");
+
+        if (m.invalidConfig) {
+          renderFlipOdometer(0);
+          if (unitLabel) unitLabel.textContent = "sesiones (revisa tu Configuración)";
+          if (projDateEl) projDateEl.textContent = "Configura un capital inicial y una meta diaria % mayores a 0.";
+          if (cushionLineEl) {
+            cushionLineEl.style.color = "#9aa0b2";
+            cushionLineEl.textContent = "Colchón para drawdown: USD 0.00";
+          }
+          if (contextNoteEl) contextNoteEl.textContent = "";
+          if (statsLineEl) {
+            statsLineEl.textContent =
+              "Sesiones cumplidas: 0 de 0 · Ganancia esperada hoy: USD 0.00 · Ganancia real hoy: USD 0.00";
+          }
+          if (bannerEl) bannerEl.className = "session-status-banner";
+          if (milestonesEl) milestonesEl.innerHTML = "";
+          if (chartBox) {
+            chartBox.innerHTML =
+              '<div style="padding:24px 12px;text-align:center;color:#9aa0b2;font-size:14px;">' +
+                'Abre Configuración e ingresa un capital inicial y porcentaje diario mayores a 0 para calcular la proyección exponencial.' +
+              '</div>';
+          }
+          return;
+        }
+
+        renderFlipOdometer(m.remainingSessions);
+
+        if (unitLabel) {
+          unitLabel.textContent = (m.remainingSessions === 1 ? "sesión llegas" : "sesiones llegas") + " a $1,000,000";
+        }
+
+        if (projDateEl) {
+          projDateEl.textContent = m.remainingSessions === 0
+            ? "¡Meta de $1,000,000 alcanzada!"
+            : "Fecha proyectada: " + formatDateDDMMYYYY(m.projectedIso);
+        }
+
+        if (cushionLineEl) {
+          if (m.drawdownShortfall > 0) {
+            cushionLineEl.style.color = "#ff6b5e";
+            cushionLineEl.textContent =
+              "Colchón para drawdown: USD 0.00 · Faltante frente al plan: " + formatUSD(m.drawdownShortfall, false);
+          } else {
+            cushionLineEl.style.color = "#30d158";
+            cushionLineEl.textContent = "Colchón para drawdown: " + formatUSD(m.drawdownCushion, false);
+          }
+        }
+
+        if (contextNoteEl) {
+          const remWord = m.remainingSessions === 1 ? "sesión restante" : "sesiones restantes";
+          contextNoteEl.textContent =
+            m.remainingSessions + " " + remWord + " del plan (" + m.sessionsCompleted + " de " + m.totalPlanSessions +
+            " cumplidas). Las ganancias por encima de la meta forman tu colchón para días de drawdown, no se reinvierten en la base del plan.";
+        }
+
+        if (statsLineEl) {
+          statsLineEl.textContent =
+            "Sesiones cumplidas: " + m.sessionsCompleted + " de " + m.totalPlanSessions +
+            " · Ganancia esperada hoy: " + formatUSD(m.expectedToday, false) +
+            " · Ganancia real hoy: " + formatUSD(m.actualToday, true);
+        }
+
+        // Aviso explícito cuando una sesión del día está pendiente / no cumplida
+        if (bannerEl) {
+          if (m.todayEval && !m.todayEval.met) {
+            bannerEl.className = "session-status-banner is-pending";
+            bannerEl.textContent =
+              "Sesión del " + m.todayEval.date + ": pendiente / no cumplida — faltaron " +
+              formatUSD(m.todayEval.missing, false) + " para alcanzar la meta esperada (" +
+              formatUSD(m.todayEval.expectedGain, false) + ").";
+          } else if (m.todayEval && m.todayEval.met) {
+            bannerEl.className = "session-status-banner is-met";
+            bannerEl.textContent =
+              "Sesión del " + m.todayEval.date + " cumplida (" + formatUSD(m.todayEval.actualGain, true) + ").";
+          } else {
+            bannerEl.className = "session-status-banner";
+            bannerEl.textContent = "";
+          }
+        }
+
+        // Hitos desde el plan base (capital inicial), indicando la sesión del plan en que se alcanza cada uno
+        const milestoneTargets = [1000, 10000, 100000, 500000, 1000000];
+        const milestonesData = milestoneTargets.map(function (targetVal) {
+          let sessionNum = 0;
+          if (m.capital < targetVal && m.rate > 0) {
+            sessionNum = Math.ceil(Math.log(targetVal / m.capital) / Math.log(1 + m.rate));
+          }
+          return {
+            target: targetVal,
+            sessionNum: sessionNum
+          };
+        });
+
+        if (milestonesEl) {
+          milestonesEl.innerHTML = milestonesData.map(function (ms) {
+            const label = ms.sessionNum === 0 ? "Inicial" : "sesión " + ms.sessionNum;
+            return '<span class="milestone-chip">' + formatShortUSD(ms.target) + ': <strong>' + label + '</strong></span>';
+          }).join("");
+        }
+
+        // Gráfica SVG exponencial en escala logarítmica desde el capital inicial (serie del plan completo)
+        if (!chartBox) return;
+        const totalSteps = Math.max(1, m.totalPlanSessions);
+        const points = [];
+        let runCurveBal = m.capital;
+        for (let d = 0; d <= totalSteps; d++) {
+          points.push({
+            session: d,
+            balance: runCurveBal
+          });
+          runCurveBal = runCurveBal * (1 + m.rate);
+        }
+
+        const W = 560;
+        const H = 250;
+        const padL = 68;
+        const padR = 20;
+        const padT = 20;
+        const padB = 34;
+        const plotW = W - padL - padR;
+        const plotH = H - padT - padB;
+
+        const minLogVal = Math.max(10, Math.min(500, m.capital));
+        const maxLogVal = Math.max(TARGET_MILLION, points[points.length - 1].balance);
+        const logMin = Math.log10(minLogVal);
+        const logMax = Math.log10(maxLogVal);
+
+        function getX(stepIdx) {
+          return padL + (stepIdx / totalSteps) * plotW;
+        }
+        function getLogY(val) {
+          const clamped = Math.max(minLogVal, Math.min(maxLogVal, val));
+          const ratio = (Math.log10(clamped) - logMin) / Math.max(0.001, logMax - logMin);
+          return padT + plotH - ratio * plotH;
+        }
+
+        const yTicks = [500, 1000, 10000, 100000, 500000, 1000000].filter(function (v) {
+          return v >= minLogVal * 0.85;
+        });
+
+        let gridSvg = "";
+        yTicks.forEach(function (val) {
+          const y = getLogY(val);
+          gridSvg += '<line x1="' + padL + '" y1="' + y.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + y.toFixed(1) + '" stroke="rgba(255,255,255,0.09)" stroke-width="1"/>';
+          gridSvg += '<text x="' + (padL - 8) + '" y="' + (y + 4).toFixed(1) + '" fill="#9aa0b2" font-size="11" text-anchor="end">' + formatShortUSD(val) + '</text>';
+        });
+
+        const linePts = points.map(function (pt) {
+          return getX(pt.session).toFixed(1) + "," + getLogY(pt.balance).toFixed(1);
+        }).join(" ");
+
+        const areaPts =
+          padL + "," + (padT + plotH) + " " +
+          linePts + " " +
+          getX(totalSteps).toFixed(1) + "," + (padT + plotH);
+
+        let milestoneDotsSvg = "";
+        milestonesData.forEach(function (ms) {
+          if (ms.sessionNum > totalSteps) return;
+          const cx = getX(ms.sessionNum).toFixed(1);
+          const cy = getLogY(ms.target).toFixed(1);
+          milestoneDotsSvg += '<circle cx="' + cx + '" cy="' + cy + '" r="5.5" fill="#ff4d4d" stroke="#ffffff" stroke-width="1.8"/>';
+        });
+
+        let hitCirclesSvg = "";
+        const stride = Math.max(1, Math.floor(points.length / 28));
+        points.forEach(function (pt, idx) {
+          if (idx % stride !== 0 && idx !== points.length - 1) return;
+          const cx = getX(pt.session).toFixed(1);
+          const cy = getLogY(pt.balance).toFixed(1);
+          hitCirclesSvg += '<circle class="mil-hit" data-pidx="' + idx + '" cx="' + cx + '" cy="' + cy + '" r="16" fill="transparent" style="cursor:pointer;"/>';
+        });
+
+        chartBox.innerHTML =
+          '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Curva exponencial Camino a $1,000,000">' +
+            '<defs>' +
+              '<linearGradient id="milAreaGrad" x1="0" y1="0" x2="0" y2="1">' +
+                '<stop offset="0%" stop-color="#ff4d4d" stop-opacity="0.32"/>' +
+                '<stop offset="100%" stop-color="#ff4d4d" stop-opacity="0.0"/>' +
+              '</linearGradient>' +
+            '</defs>' +
+            gridSvg +
+            '<polygon points="' + areaPts + '" fill="url(#milAreaGrad)"/>' +
+            '<polyline fill="none" stroke="#ff4d4d" stroke-width="3" points="' + linePts + '"/>' +
+            milestoneDotsSvg +
+            hitCirclesSvg +
+            '<text x="' + padL + '" y="' + (H - 8) + '" fill="#9aa0b2" font-size="11.5" text-anchor="start">Inicio (0)</text>' +
+            '<text x="' + (W - padR) + '" y="' + (H - 8) + '" fill="#ff9a91" font-size="11.5" font-weight="700" text-anchor="end">Sesión ' + m.totalPlanSessions + '</text>' +
+          '</svg>';
+
+        chartBox.querySelectorAll(".mil-hit").forEach(function (hit) {
+          hit.addEventListener("click", function () {
+            const pIdx = Number(hit.getAttribute("data-pidx"));
+            const pt = points[pIdx];
+            if (!pt || !tooltipEl) return;
+            tooltipEl.innerHTML =
+              'Sesión <strong>' + pt.session + '</strong> del plan · Capital proyectado: <strong>' + formatUSD(pt.balance) + '</strong>';
+            tooltipEl.classList.add("is-visible");
+          });
+        });
+      }
+
+      /* ========================================================================
+         13. TABLA "PLAN DIARIO HIPOTÉTICO" (80 FILAS DEL PLAN DESDE CAPITAL INICIAL)
+         ======================================================================== */
+      function renderHypotheticalPlanTable(m) {
+        const tbody = document.getElementById("planTableBody");
+        if (!tbody) return;
+
+        if (m.capital <= 0 || m.rate <= 0) {
+          tbody.innerHTML =
+            '<tr><td colspan="4" style="text-align:center;padding:18px;color:#9aa0b2;">' +
+              'Configura un capital inicial y meta diaria % mayores a 0 para ver el plan.' +
+            '</td></tr>';
+          return;
+        }
+
+        const totalRows = Math.max(1, m.totalPlanSessions);
+        let html = "";
+        let bal = m.capital;
+
+        for (let sessionNum = 1; sessionNum <= totalRows; sessionNum++) {
+          const targetGain = bal * m.rate;
+          const endBal = bal + targetGain;
+          const isCompleted = sessionNum <= m.sessionsCompleted;
+          html +=
+            '<tr' + (isCompleted ? ' class="is-completed"' : '') + '>' +
+              '<td><strong>#' + sessionNum + '</strong></td>' +
+              '<td>' + formatUSD(bal, false) + '</td>' +
+              '<td style="color:#30d158;font-weight:700;">+' + formatUSD(targetGain, false) + '</td>' +
+              '<td><strong>' + formatUSD(endBal, false) + '</strong></td>' +
+            '</tr>';
+          bal = endBal;
+        }
+
+        tbody.innerHTML = html;
+      }
+
+      /* ========================================================================
+         14. HISTORIAL DE REGISTROS (MÓVIL + ESCRITORIO)
+         ======================================================================== */
+      function renderHistorySection(m) {
+        const countLabel = document.getElementById("historyCountLabel");
+        const mobileList = document.getElementById("historyMobileList");
+        const desktopBody = document.getElementById("historyDesktopBody");
+
+        const total = m.allRecords.length;
+        const included = m.includedRecords.length;
+
+        if (countLabel) {
+          countLabel.textContent =
+            total + (total === 1 ? " registro" : " registros") + " · " + included + " incluidos hasta el corte";
+        }
+
+        const sortedDesc = m.allRecords.slice().sort(function (a, b) {
+          return String(b.date).localeCompare(String(a.date));
+        });
+
+        if (sortedDesc.length === 0) {
+          if (mobileList) {
+            mobileList.innerHTML =
+              '<div style="padding:20px;text-align:center;color:#9aa0b2;font-size:14.5px;border:1px dashed rgba(255,255,255,0.16);border-radius:14px;">' +
+                'Aún no hay registros en esta bitácora. Agrega tu primera operación arriba.' +
+              '</div>';
+          }
+          if (desktopBody) {
+            desktopBody.innerHTML =
+              '<tr><td colspan="7" style="text-align:center;padding:20px;color:#9aa0b2;">Aún no hay registros en esta bitácora.</td></tr>';
+          }
+          return;
+        }
+
+        let cardsHtml = "";
+        let rowsHtml = "";
+
+        sortedDesc.forEach(function (r) {
+          const isTrade = isTradingRecord(r);
+          let titleText = "";
+          let costText = "—";
+          let pnlText = "—";
+          let pnlClass = "";
+          let flowText = "—";
+
+          if (r.type === "deposit") {
+            titleText = "Depósito (flujo externo)";
+            flowText = "+" + formatUSD(Math.abs(r.cashflow), false);
+            pnlText = flowText;
+            pnlClass = "is-pos";
+          } else if (r.type === "withdrawal") {
+            titleText = "Retiro (flujo externo)";
+            flowText = "-" + formatUSD(Math.abs(r.cashflow), false);
+            pnlText = flowText;
+            pnlClass = "is-neg";
+          } else {
+            if (r.ticker) {
+              titleText = "Acciones · " + r.ticker + (r.shares ? " (" + r.shares + " acc.)" : "");
+              const totalBuy = (Number(r.shares) || 0) * (Number(r.buyPrice) || 0);
+              costText = totalBuy > 0 ? formatUSD(totalBuy, false) : "—";
+            } else {
+              titleText = "Opciones" + (r.contract ? " · " + r.contract : "");
+              costText = r.cost > 0 ? formatUSD(r.cost, false) : "—";
+            }
+            pnlText = formatUSD(r.pnl, true);
+            pnlClass = r.pnl > 0 ? "is-pos" : r.pnl < 0 ? "is-neg" : "";
+          }
+
+          cardsHtml +=
+            '<article class="record-card">' +
+              '<div class="record-card-top">' +
+                '<div>' +
+                  '<div class="record-date">' + escapeHtml(r.date) + '</div>' +
+                  '<div class="record-contract">' + escapeHtml(titleText) + '</div>' +
+                '</div>' +
+                '<div class="record-pnl ' + pnlClass + '">' + escapeHtml(pnlText) + '</div>' +
+              '</div>' +
+              '<div class="record-meta-grid">' +
+                (isTrade ? '<span>Costo: <strong>' + escapeHtml(costText) + '</strong></span>' : '') +
+                (!isTrade ? '<span>Flujo externo: <strong>' + escapeHtml(flowText) + '</strong></span>' : '') +
+              '</div>' +
+              (r.notes ? '<div class="record-notes">' + escapeHtml(r.notes) + '</div>' : '') +
+              '<div class="record-actions">' +
+                '<button type="button" class="btn btn-ghost btn-sm" data-rec-action="edit" data-rec-id="' + escapeHtml(r.id) + '">Editar</button>' +
+                '<button type="button" class="btn btn-danger btn-sm" data-rec-action="delete" data-rec-id="' + escapeHtml(r.id) + '">Eliminar</button>' +
+              '</div>' +
+            '</article>';
+
+          rowsHtml +=
+            '<tr>' +
+              '<td><strong>' + escapeHtml(r.date) + '</strong></td>' +
+              '<td>' + escapeHtml(titleText) + '</td>' +
+              '<td>' + escapeHtml(costText) + '</td>' +
+              '<td class="record-pnl ' + pnlClass + '">' + (isTrade ? escapeHtml(pnlText) : "—") + '</td>' +
+              '<td>' + escapeHtml(flowText) + '</td>' +
+              '<td>' + escapeHtml(r.notes || "—") + '</td>' +
+              '<td>' +
+                '<div style="display:flex;gap:8px;">' +
+                  '<button type="button" class="btn btn-ghost btn-sm" data-rec-action="edit" data-rec-id="' + escapeHtml(r.id) + '">Editar</button>' +
+                  '<button type="button" class="btn btn-danger btn-sm" data-rec-action="delete" data-rec-id="' + escapeHtml(r.id) + '">Eliminar</button>' +
+                '</div>' +
+              '</td>' +
+            '</tr>';
+        });
+
+        if (mobileList) mobileList.innerHTML = cardsHtml;
+        if (desktopBody) desktopBody.innerHTML = rowsHtml;
+
+        document.querySelectorAll("[data-rec-action='edit']").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            startEditRecord(btn.getAttribute("data-rec-id"));
+          });
+        });
+
+        document.querySelectorAll("[data-rec-action='delete']").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            const recId = btn.getAttribute("data-rec-id");
+            askConfirmation(
+              "Eliminar registro",
+              "¿Deseas eliminar este registro de la bitácora?",
+              function () {
+                appState.records = appState.records.filter(function (r) { return r.id !== recId; });
+                persistStateAndSync();
+                renderDashboard();
+                showToast("Registro eliminado");
+              }
+            );
+          });
+        });
+      }
+
+      /* ========================================================================
+         15. FORMULARIO DE REGISTRO (OPCIONES vs COMPRA/VENTA DE ACCIONES)
+         ======================================================================== */
+      function updateRecordFormVisibility() {
+        const prof = getActiveProfile();
+        if (!prof) return;
+        const typeSelect = document.getElementById("recType");
+        const tradeOption = typeSelect.querySelector("option[value='trade']");
+        if (tradeOption) {
+          tradeOption.textContent = prof.strategy === "acciones"
+            ? "Compra/Venta de acciones"
+            : "Operación de opciones";
+        }
+
+        const currentType = typeSelect.value;
+        const optBox = document.getElementById("fieldsOpciones");
+        const stkBox = document.getElementById("fieldsAcciones");
+        const cashBox = document.getElementById("fieldsCashflow");
+
+        if (currentType === "deposit" || currentType === "withdrawal") {
+          optBox.style.display = "none";
+          stkBox.style.display = "none";
+          cashBox.style.display = "flex";
+        } else if (prof.strategy === "acciones") {
+          optBox.style.display = "none";
+          stkBox.style.display = "flex";
+          cashBox.style.display = "none";
+        } else {
+          optBox.style.display = "flex";
+          stkBox.style.display = "none";
+          cashBox.style.display = "none";
+        }
+      }
+
+      function resetRecordForm() {
+        document.getElementById("editingRecordId").value = "";
+        document.getElementById("regFormTitle").textContent = "Nuevo registro";
+        document.getElementById("btnSaveRecord").textContent = "Guardar registro";
+        document.getElementById("btnCancelEditRecord").style.display = "none";
+        document.getElementById("recDate").value = todayISO();
+        document.getElementById("recType").value = "trade";
+        document.getElementById("recContract").value = "";
+        document.getElementById("recCost").value = "";
+        document.getElementById("recPnlOpt").value = "";
+        document.getElementById("recTicker").value = "";
+        document.getElementById("recShares").value = "";
+        document.getElementById("recBuyPrice").value = "";
+        document.getElementById("recSellPrice").value = "";
+        document.getElementById("recPnlStk").value = "";
+        document.getElementById("recCashAmount").value = "";
+        document.getElementById("recNotes").value = "";
+        updateRecordFormVisibility();
+      }
+
+      function startEditRecord(recId) {
+        const rec = appState.records.find(function (r) { return r.id === recId; });
+        if (!rec) return;
+        document.getElementById("editingRecordId").value = rec.id;
+        document.getElementById("regFormTitle").textContent = "Editar registro";
+        document.getElementById("btnSaveRecord").textContent = "Actualizar registro";
+        document.getElementById("btnCancelEditRecord").style.display = "inline-flex";
+        document.getElementById("recDate").value = rec.date || todayISO();
+        document.getElementById("recType").value = rec.type || "trade";
+        document.getElementById("recContract").value = rec.contract || "";
+        document.getElementById("recCost").value = rec.cost || "";
+        document.getElementById("recPnlOpt").value = rec.pnl || "";
+        document.getElementById("recTicker").value = rec.ticker || "";
+        document.getElementById("recShares").value = rec.shares || "";
+        document.getElementById("recBuyPrice").value = rec.buyPrice || "";
+        document.getElementById("recSellPrice").value = rec.sellPrice || "";
+        document.getElementById("recPnlStk").value = rec.pnl || "";
+        document.getElementById("recCashAmount").value = rec.cashflow || "";
+        document.getElementById("recNotes").value = rec.notes || "";
+        updateRecordFormVisibility();
+
+        const panel = document.getElementById("panelRegister");
+        if (panel) panel.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+
+      function autoSuggestStockPnl() {
+        const shares = parseFloat(document.getElementById("recShares").value);
+        const buy = parseFloat(document.getElementById("recBuyPrice").value);
+        const sell = parseFloat(document.getElementById("recSellPrice").value);
+        if (Number.isFinite(shares) && Number.isFinite(buy) && Number.isFinite(sell) && shares > 0) {
+          const pnl = (sell - buy) * shares;
+          document.getElementById("recPnlStk").value = pnl.toFixed(2);
+        }
+      }
+
+      /* ========================================================================
+         16. EXPORTAR CSV Y EXPORTAR / IMPORTAR JSON POR PERFIL
+         ======================================================================== */
+      function downloadBlob(content, filename, mimeType) {
+        const blob = new Blob([content], { type: mimeType });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(function () {
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+        }, 200);
+      }
+
+      function exportActiveProfileCSV() {
+        const prof = getActiveProfile();
+        if (!prof) return;
+        const recs = getProfileRecords(prof.id).slice().sort(function (a, b) {
+          return String(b.date).localeCompare(String(a.date));
+        });
+
+        const headers = ["Fecha", "Tipo", "Contrato/Ticker", "Costo USD", "G/P Neta USD", "Flujo Externo USD", "Notas"];
+        const lines = [headers.join(",")];
+
+        recs.forEach(function (r) {
+          const isTrade = isTradingRecord(r);
+          const tipo = r.type === "deposit" ? "Depósito" : r.type === "withdrawal" ? "Retiro" : (prof.strategy === "acciones" ? "Acciones" : "Opciones");
+          const contrato = r.ticker || r.contract || "";
+          const costo = isTrade ? (r.ticker ? ((Number(r.shares) || 0) * (Number(r.buyPrice) || 0)).toFixed(2) : (Number(r.cost) || 0).toFixed(2)) : "0.00";
+          const gp = isTrade ? (Number(r.pnl) || 0).toFixed(2) : "0.00";
+          const flujo = !isTrade ? (r.type === "withdrawal" ? -Math.abs(Number(r.cashflow) || 0) : Math.abs(Number(r.cashflow) || 0)).toFixed(2) : "0.00";
+          const notas = '"' + String(r.notes || "").replace(/"/g, '""') + '"';
+
+          lines.push([
+            r.date,
+            '"' + tipo + '"',
+            '"' + contrato.replace(/"/g, '""') + '"',
+            costo,
+            gp,
+            flujo,
+            notas
+          ].join(","));
+        });
+
+        const csvWithBom = "\uFEFF" + lines.join("\n");
+        const safeName = prof.name.replace(/[^a-zA-Z0-9_-]/g, "_") || "bitacora";
+        downloadBlob(csvWithBom, safeName + "_historial.csv", "text/csv;charset=utf-8;");
+        showToast("CSV exportado");
+      }
+
+      function exportActiveProfileJSON() {
+        const prof = getActiveProfile();
+        if (!prof) return;
+        const payload = {
+          version: 3,
+          exportedAt: new Date().toISOString(),
+          profile: prof,
+          records: getProfileRecords(prof.id)
+        };
+        const safeName = prof.name.replace(/[^a-zA-Z0-9_-]/g, "_") || "perfil";
+        downloadBlob(JSON.stringify(payload, null, 2), safeName + "_respaldo.json", "application/json;charset=utf-8;");
+        showToast("Respaldo JSON exportado");
+      }
+
+      function handleImportJSONFile(file) {
+        const prof = getActiveProfile();
+        if (!prof || !file) return;
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+          try {
+            const parsed = JSON.parse(String(ev.target.result || "{}"));
+            let importedRecords = [];
+            let importedProfile = null;
+
+            if (parsed && Array.isArray(parsed.records)) {
+              importedRecords = parsed.records;
+              if (parsed.profile && typeof parsed.profile === "object") {
+                importedProfile = parsed.profile;
+              }
+            } else if (Array.isArray(parsed)) {
+              importedRecords = parsed;
+            } else {
+              throw new Error("Formato no reconocido");
+            }
+
+            if (importedProfile) {
+              if (Number.isFinite(Number(importedProfile.capital))) prof.capital = Number(importedProfile.capital);
+              if (Number.isFinite(Number(importedProfile.dailyGoalPct))) prof.dailyGoalPct = Number(importedProfile.dailyGoalPct);
+              if (importedProfile.startDate) prof.startDate = String(importedProfile.startDate);
+              if (importedProfile.endDate) prof.endDate = String(importedProfile.endDate);
+              if (importedProfile.dayMode === "calendar" || importedProfile.dayMode === "sessions") prof.dayMode = importedProfile.dayMode;
+              if (typeof importedProfile.avatarPhoto === "string" && importedProfile.avatarPhoto.startsWith("data:image/")) {
+                prof.avatarPhoto = importedProfile.avatarPhoto;
+              }
+              if (typeof importedProfile.avatarColor === "string" && importedProfile.avatarColor.trim()) {
+                prof.avatarColor = importedProfile.avatarColor.trim();
+              }
+            }
+
+            const cleanedNew = importedRecords.map(function (r, idx) {
+              return {
+                id: "rec_" + Date.now() + "_" + idx + "_" + Math.random().toString(36).slice(2, 6),
+                profileId: prof.id,
+                date: String(r.date || todayISO()),
+                type: r.type === "deposit" || r.type === "withdrawal" ? r.type : "trade",
+                contract: String(r.contract || ""),
+                cost: Number.isFinite(Number(r.cost)) ? Number(r.cost) : 0,
+                pnl: Number.isFinite(Number(r.pnl)) ? Number(r.pnl) : 0,
+                cashflow: Number.isFinite(Number(r.cashflow)) ? Number(r.cashflow) : 0,
+                ticker: String(r.ticker || ""),
+                shares: Number.isFinite(Number(r.shares)) ? Number(r.shares) : 0,
+                buyPrice: Number.isFinite(Number(r.buyPrice)) ? Number(r.buyPrice) : 0,
+                sellPrice: Number.isFinite(Number(r.sellPrice)) ? Number(r.sellPrice) : 0,
+                notes: String(r.notes || "")
+              };
+            });
+
+            appState.records = appState.records
+              .filter(function (r) { return r.profileId !== prof.id; })
+              .concat(cleanedNew);
+
+            persistStateAndSync();
+            renderDashboard();
+            showToast("JSON importado (" + cleanedNew.length + " registros)");
+          } catch (err) {
+            showToast("El archivo JSON no es válido");
+          }
+        };
+        reader.readAsText(file);
+      }
+
+      /* ========================================================================
+         17. ENLACE DE EVENTOS DE INTERFAZ Y TAB BAR
+         ======================================================================== */
+      function bindUIEvents() {
+        // Asegurar modales cerrados desde el arranque
+        closeAllModals();
+
+        // Botón "+ Agregar persona" del hero
+        document.getElementById("btnAddProfileHero").addEventListener("click", function () {
+          openCreateProfileModal();
+        });
+
+        // Selector de estrategia en modal de perfil
+        document.querySelectorAll("#strategyPicker .strategy-option").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            setModalStrategy(btn.getAttribute("data-strategy"));
+          });
+        });
+
+        // Selector de foto de avatar y quitar foto
+        const avatarPhotoInput = document.getElementById("avatarPhotoInput");
+        document.getElementById("btnChooseAvatarPhoto").addEventListener("click", function () {
+          if (avatarPhotoInput) {
+            avatarPhotoInput.value = "";
+            avatarPhotoInput.click();
+          }
+        });
+
+        if (avatarPhotoInput) {
+          avatarPhotoInput.addEventListener("change", function (e) {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            compressAvatarFile(file, function (compressedDataUrl) {
+              modalAvatarPhoto = compressedDataUrl;
+              modalAvatarColor = null;
+              modalAvatarRemoved = false;
+              updateAvatarEditorUI();
+              showToast("Foto de avatar lista");
+            });
+          });
+        }
+
+        document.getElementById("btnRemoveAvatarPhoto").addEventListener("click", function () {
+          modalAvatarPhoto = null;
+          modalAvatarRemoved = true;
+          updateAvatarEditorUI();
+        });
+
+        document.getElementById("profName").addEventListener("input", function () {
+          if (!modalAvatarPhoto) {
+            updateAvatarEditorUI();
+          }
+        });
+
+        // Guardar perfil (Crear o Editar)
+        document.getElementById("profileForm").addEventListener("submit", function (e) {
+          e.preventDefault();
+          const name = document.getElementById("profName").value.trim();
+          if (!name) {
+            showToast("Escribe un nombre para el perfil");
+            return;
+          }
+
+          const editId = document.getElementById("editingProfileId").value;
+          if (editId) {
+            const prof = appState.profiles.find(function (p) { return p.id === editId; });
+            if (prof) {
+              prof.name = name;
+              prof.strategy = selectedModalStrategy;
+              prof.avatarPhoto = modalAvatarPhoto || null;
+              prof.avatarRemoved = modalAvatarPhoto ? false : Boolean(modalAvatarRemoved);
+              prof.avatarColor = modalAvatarPhoto ? null : (modalAvatarColor || null);
+              persistStateAndSync();
+              renderCurrentView();
+              closeAllModals();
+              showToast("Perfil actualizado");
+            }
+          } else {
+            const cap = parseFloat(document.getElementById("profCapital").value);
+            const goal = parseFloat(document.getElementById("profDailyGoal").value);
+            const startD = document.getElementById("profStartDate").value || "";
+            const endD = document.getElementById("profEndDate").value || "";
+            const dayM = document.getElementById("profDayMode").value === "calendar" ? "calendar" : "sessions";
+
+            const newProf = {
+              id: "prof_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
+              name: name,
+              strategy: selectedModalStrategy,
+              capital: Number.isFinite(cap) && cap >= 0 ? cap : 0,
+              dailyGoalPct: Number.isFinite(goal) && goal >= 0 ? goal : 0,
+              startDate: startD,
+              endDate: endD,
+              dayMode: dayM,
+              avatarPhoto: modalAvatarPhoto || null,
+              avatarRemoved: false,
+              avatarColor: modalAvatarPhoto ? null : (modalAvatarColor || null),
+              sesionesCumplidas: 0,
+              restantes: 0
+            };
+            appState.profiles.push(newProf);
+            persistStateAndSync();
+            renderProfilesGrid();
+            closeAllModals();
+            showToast("Perfil creado");
+          }
+        });
+
+        // Cerrar modales
+        document.getElementById("btnCloseProfileModal").addEventListener("click", closeAllModals);
+        document.getElementById("btnCancelProfileModal").addEventListener("click", closeAllModals);
+        document.getElementById("btnCloseConfirmModal").addEventListener("click", closeAllModals);
+        document.getElementById("btnCancelConfirm").addEventListener("click", closeAllModals);
+
+        document.getElementById("btnAcceptConfirm").addEventListener("click", function () {
+          const cb = pendingConfirmCallback;
+          closeAllModals();
+          if (typeof cb === "function") cb();
+        });
+
+        document.querySelectorAll(".modal-backdrop").forEach(function (backdrop) {
+          backdrop.addEventListener("click", function (e) {
+            if (e.target === backdrop) {
+              closeAllModals();
+            }
+          });
+        });
+
+        // Botón volver a perfiles
+        document.getElementById("btnBackHome").addEventListener("click", function () {
+          switchMainView("home");
+        });
+
+        // Acordeón Configuración
+        document.getElementById("btnToggleConfig").addEventListener("click", function () {
+          const body = document.getElementById("configBody");
+          const btn = document.getElementById("btnToggleConfig");
+          const chev = document.getElementById("configChevron");
+          const isOpen = body.classList.toggle("is-open");
+          btn.setAttribute("aria-expanded", isOpen ? "true" : "false");
+          chev.textContent = isOpen ? "▴" : "▾";
+        });
+
+        // Guardar configuración del perfil activo
+        document.getElementById("configForm").addEventListener("submit", function (e) {
+          e.preventDefault();
+          const prof = getActiveProfile();
+          if (!prof) return;
+
+          const cap = parseFloat(document.getElementById("cfgCapital").value);
+          const goal = parseFloat(document.getElementById("cfgDailyGoal").value);
+          prof.capital = Number.isFinite(cap) && cap >= 0 ? cap : 0;
+          prof.dailyGoalPct = Number.isFinite(goal) && goal >= 0 ? goal : 0;
+          prof.startDate = document.getElementById("cfgStartDate").value || "";
+          prof.dayMode = document.getElementById("cfgDayMode").value === "calendar" ? "calendar" : "sessions";
+          prof.endDate = document.getElementById("cfgEndDate").value || "";
+
+          persistStateAndSync();
+          renderDashboard();
+          showToast("Configuración aplicada");
+        });
+
+        // Cambio en tipo de registro y auto-cálculo en acciones
+        document.getElementById("recType").addEventListener("change", updateRecordFormVisibility);
+        document.getElementById("recShares").addEventListener("input", autoSuggestStockPnl);
+        document.getElementById("recBuyPrice").addEventListener("input", autoSuggestStockPnl);
+        document.getElementById("recSellPrice").addEventListener("input", autoSuggestStockPnl);
+
+        document.getElementById("btnCancelEditRecord").addEventListener("click", function () {
+          resetRecordForm();
+        });
+
+        // Guardar / actualizar registro
+        document.getElementById("recordForm").addEventListener("submit", function (e) {
+          e.preventDefault();
+          const prof = getActiveProfile();
+          if (!prof) return;
+
+          const dateVal = document.getElementById("recDate").value || todayISO();
+          const typeVal = document.getElementById("recType").value;
+          const notesVal = document.getElementById("recNotes").value.trim();
+          const editId = document.getElementById("editingRecordId").value;
+
+          let recordData = {
+            id: editId || ("rec_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7)),
+            profileId: prof.id,
+            date: dateVal,
+            type: typeVal,
+            contract: "",
+            cost: 0,
+            pnl: 0,
+            cashflow: 0,
+            ticker: "",
+            shares: 0,
+            buyPrice: 0,
+            sellPrice: 0,
+            notes: notesVal
+          };
+
+          if (typeVal === "deposit" || typeVal === "withdrawal") {
+            const amount = parseFloat(document.getElementById("recCashAmount").value);
+            if (!Number.isFinite(amount) || amount <= 0) {
+              showToast("Ingresa un monto válido para el flujo externo");
+              return;
+            }
+            recordData.cashflow = Math.abs(amount);
+          } else if (prof.strategy === "acciones") {
+            const ticker = document.getElementById("recTicker").value.trim().toUpperCase();
+            const shares = parseFloat(document.getElementById("recShares").value);
+            const buyP = parseFloat(document.getElementById("recBuyPrice").value);
+            const sellP = parseFloat(document.getElementById("recSellPrice").value);
+            const pnlStk = parseFloat(document.getElementById("recPnlStk").value);
+
+            if (!Number.isFinite(pnlStk)) {
+              showToast("Ingresa la ganancia o pérdida neta realizada");
+              return;
+            }
+            recordData.ticker = ticker || "ACCIONES";
+            recordData.shares = Number.isFinite(shares) ? shares : 0;
+            recordData.buyPrice = Number.isFinite(buyP) ? buyP : 0;
+            recordData.sellPrice = Number.isFinite(sellP) ? sellP : 0;
+            recordData.pnl = pnlStk;
+          } else {
+            const contract = document.getElementById("recContract").value.trim();
+            const cost = parseFloat(document.getElementById("recCost").value);
+            const pnlOpt = parseFloat(document.getElementById("recPnlOpt").value);
+
+            if (!Number.isFinite(pnlOpt)) {
+              showToast("Ingresa la ganancia o pérdida neta realizada");
+              return;
+            }
+            recordData.contract = contract;
+            recordData.cost = Number.isFinite(cost) && cost >= 0 ? cost : 0;
+            recordData.pnl = pnlOpt;
+          }
+
+          if (editId) {
+            const idx = appState.records.findIndex(function (r) { return r.id === editId; });
+            if (idx !== -1) appState.records[idx] = recordData;
+          } else {
+            appState.records.push(recordData);
+          }
+
+          persistStateAndSync();
+          resetRecordForm();
+          renderDashboard();
+          showToast(editId ? "Registro actualizado" : "Registro guardado");
+        });
+
+        // Exportaciones e importaciones
+        document.getElementById("btnExportCsv").addEventListener("click", exportActiveProfileCSV);
+        document.getElementById("btnExportJsonTop").addEventListener("click", exportActiveProfileJSON);
+        document.getElementById("btnExportJsonTable").addEventListener("click", exportActiveProfileJSON);
+
+        const jsonInput = document.getElementById("jsonFileInput");
+        function triggerJsonImport() {
+          if (!getActiveProfile()) return;
+          jsonInput.value = "";
+          jsonInput.click();
+        }
+        document.getElementById("btnImportJsonTop").addEventListener("click", triggerJsonImport);
+        document.getElementById("btnImportJsonTable").addEventListener("click", triggerJsonImport);
+
+        jsonInput.addEventListener("change", function (e) {
+          const file = e.target.files && e.target.files[0];
+          if (file) handleImportJSONFile(file);
+        });
+
+        // Navegación por la Tab Bar inferior iOS
+        document.querySelectorAll(".ios-tabbar .tab-btn").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            const tab = btn.getAttribute("data-tab");
+            if (tab === "perfiles") {
+              switchMainView("home");
+              return;
+            }
+
+            if (!getActiveProfile()) {
+              if (appState.profiles.length > 0) {
+                openProfileDashboard(appState.profiles[0].id);
+              } else {
+                showToast("Primero crea o abre un perfil");
+                return;
+              }
+            } else {
+              switchMainView("dashboard");
+            }
+
+            updateTabbarActive(tab);
+
+            if (tab === "resumen") {
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            } else if (tab === "registrar") {
+              const target = document.getElementById("panelRegister");
+              if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+            } else if (tab === "historial") {
+              const target = document.getElementById("panelHistory");
+              if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+            }
+          });
+        });
+      }
+
+      /* ========================================================================
+         18. ARRANQUE DE LA APLICACIÓN (CACHÉ INSTANTÁNEA + NUBE EN SEGUNDO PLANO)
+         ======================================================================== */
+      let splashDismissed = false;
+      function dismissLaunchSplash() {
+        if (splashDismissed) return;
+        splashDismissed = true;
+        const splashEl = document.getElementById("launchSplash");
+        if (!splashEl) return;
+        splashEl.classList.add("is-hiding");
+        splashEl.style.pointerEvents = "none";
+        setTimeout(function () {
+          try {
+            if (splashEl && splashEl.parentNode) {
+              splashEl.parentNode.removeChild(splashEl);
+            }
+          } catch (e) {}
+        }, 460);
+      }
+
+      // Temporizador de seguridad (failsafe) para garantizar que el splash nunca bloquee la app
+      setTimeout(dismissLaunchSplash, 2200);
+
+      function initApp() {
+        bindUIEvents();
+        const cached = readLocalCache();
+        if (cached) {
+          appState = cached;
+        } else {
+          appState = { profiles: [], records: [] };
+        }
+        renderProfilesGrid();
+        loadFromCloud();
+        setTimeout(dismissLaunchSplash, 680);
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", initApp);
+      } else {
+        initApp();
+      }
+    })();
+  </script>
+</body>
+</html>
