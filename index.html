@@ -2361,6 +2361,92 @@
         font-size: 12px;
       }
     }
+
+    /* ==========================================================================
+       GRÁFICA INTERACTIVA EN ESCRITORIO — "TU AVANCE FRENTE AL PLAN"
+       ========================================================================== */
+    .btn-expand-chart {
+      display: none;
+    }
+
+    @media (min-width: 1024px) and (pointer: fine) {
+      .btn-expand-chart {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        min-height: 36px;
+        padding: 6px 12px;
+        border-radius: 10px;
+        background: #17171f;
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        color: var(--text-primary);
+        font-size: 13px;
+        font-weight: 700;
+        flex-shrink: 0;
+        transition: background 0.15s ease, border-color 0.15s ease;
+      }
+
+      .btn-expand-chart:hover {
+        background: #22222d;
+        border-color: rgba(255, 255, 255, 0.3);
+      }
+
+      .btn-expand-chart svg {
+        width: 15px;
+        height: 15px;
+        flex-shrink: 0;
+        pointer-events: none;
+      }
+    }
+
+    .chart-modal-card {
+      max-width: 1080px;
+      width: min(94vw, 1080px);
+      gap: 14px;
+    }
+
+    .chart-modal-header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .chart-modal-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .chart-modal-hint {
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .chart-modal-stage {
+      width: 100%;
+      background: #060609;
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      border-radius: 14px;
+      padding: 14px 12px 10px 12px;
+      position: relative;
+      cursor: grab;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .chart-modal-stage.is-dragging {
+      cursor: grabbing;
+    }
+
+    .chart-modal-stage svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      overflow: visible;
+    }
   </style>
 </head>
 <body>
@@ -2546,6 +2632,15 @@
               <h2 class="panel-title">Tu avance frente al plan</h2>
               <p class="panel-subtitle">Saldo ajustado en blanco (sin flujos externos); meta compuesta en azul.</p>
             </div>
+            <button type="button" class="btn-expand-chart" id="btnExpandProgressChart" title="Ampliar gráfico" aria-label="Ampliar gráfico">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="15 3 21 3 21 9"/>
+                <polyline points="9 21 3 21 3 15"/>
+                <line x1="21" y1="3" x2="14" y2="10"/>
+                <line x1="3" y1="21" x2="10" y2="14"/>
+              </svg>
+              <span>Ampliar</span>
+            </button>
           </div>
 
           <div class="chart-legend">
@@ -2937,6 +3032,37 @@
     </div>
   </div>
 
+  <!-- ==========================================================================
+       MODAL 3 — GRÁFICO AMPLIADO "TU AVANCE FRENTE AL PLAN" (SOLO ESCRITORIO)
+       ========================================================================== -->
+  <div id="progressChartModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="progressChartModalTitle">
+    <div class="modal-card chart-modal-card">
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title" id="progressChartModalTitle">Tu avance frente al plan</h2>
+          <p class="panel-subtitle">Saldo ajustado en blanco (sin flujos externos); meta compuesta en azul.</p>
+        </div>
+        <div class="chart-modal-header-actions">
+          <button type="button" class="btn btn-ghost btn-sm" id="btnResetProgressChart">Restablecer</button>
+          <button type="button" class="modal-close" id="btnCloseProgressChartModal" aria-label="Cerrar">✕</button>
+        </div>
+      </div>
+
+      <div class="chart-modal-toolbar">
+        <div class="chart-legend">
+          <span class="legend-item"><span class="legend-dot" style="background:#ffffff;"></span>Ajustado</span>
+          <span class="legend-item"><span class="legend-dot" style="background:#3b82f6;"></span>Meta</span>
+          <span class="legend-item"><span class="legend-dot" style="background:#ff6b5e;"></span>Real</span>
+        </div>
+        <span class="chart-modal-hint">Rueda: zoom · Clic y arrastrar: mover · Doble clic: restablecer</span>
+      </div>
+
+      <div class="chart-modal-stage" id="progressChartModalBox"></div>
+      <div class="chart-tooltip" id="progressChartModalTooltip"></div>
+      <div class="chart-footer-note" id="progressChartModalFooter"></div>
+    </div>
+  </div>
+
   <!-- TOAST DE NOTIFICACIÓN -->
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
@@ -3200,7 +3326,7 @@
         if (err.name === "AbortError") return "tiempo agotado";
         if (err.message && err.message.indexOf("HTTP ") === 0) return err.message;
         if (err.message === "Respuesta inválida" || err.message === "Respuesta no válida") return "respuesta inválida";
-        return "error de red";
+        return "error de red (" + (err.name || "desconocido") + ")";
       }
 
       function fetchWithTimeout(url, options, timeoutMs) {
@@ -4133,10 +4259,390 @@
       /* ========================================================================
          11. GRÁFICA "TU AVANCE FRENTE AL PLAN" (SVG INTERACTIVA)
          ======================================================================== */
+      let lastProgressChartMetrics = null;
+      let progressChartModalBound = false;
+      let progressModalViewMin = 0;
+      let progressModalViewMax = 1;
+      let progressModalDragging = false;
+      let progressModalDragStartX = 0;
+      let progressModalDragStartMin = 0;
+      let progressModalDragStartMax = 1;
+
+      function isDesktopProgressChart() {
+        try {
+          return Boolean(window.matchMedia && window.matchMedia("(min-width: 1024px) and (pointer: fine)").matches);
+        } catch (e) {
+          return false;
+        }
+      }
+
+      function formatProgressTooltipHtml(pt) {
+        return (
+          '<strong>' + escapeHtml(pt.date) + '</strong>' +
+          ' · <span style="color:#ffffff;">Ajustado:</span> <strong>' + formatUSD(pt.adjusted) + '</strong>' +
+          ' · <span style="color:#3b82f6;">Meta:</span> <strong>' + formatUSD(pt.target) + '</strong>' +
+          ' · <span style="color:#ff6b5e;">Real:</span> <strong>' + formatUSD(pt.real) + '</strong>'
+        );
+      }
+
+      function getProgressFooterText(m) {
+        if (!m || !m.chartSeries || m.chartSeries.length <= 1) {
+          return "0 fechas con operaciones registradas.";
+        }
+        const cutText = m.endDate ? "Corte: " + m.endDate + ". " : "";
+        return (
+          cutText + m.sessionsCount + (m.sessionsCount === 1 ? " fecha con operaciones." : " fechas con operaciones.") +
+          " Diferencia frente a meta: " + (m.diffPct >= 0 ? "+" : "") + m.diffPct.toFixed(2) + "%."
+        );
+      }
+
+      function renderProgressModalChart() {
+        const modalBox = document.getElementById("progressChartModalBox");
+        const modalTooltip = document.getElementById("progressChartModalTooltip");
+        const modalFooter = document.getElementById("progressChartModalFooter");
+        if (!modalBox || !lastProgressChartMetrics) return;
+
+        const m = lastProgressChartMetrics;
+        const series = m.chartSeries;
+        if (modalFooter) {
+          modalFooter.textContent = getProgressFooterText(m);
+        }
+
+        if (!series || series.length <= 1) {
+          modalBox.innerHTML =
+            '<div style="padding:48px 16px;text-align:center;color:#9aa0b2;font-size:15px;">' +
+              'Registra tu primera operación para visualizar tu curva frente al plan.' +
+            '</div>';
+          if (modalTooltip) modalTooltip.classList.remove("is-visible");
+          return;
+        }
+
+        const maxIdx = series.length - 1;
+        const minSpan = Math.min(maxIdx, 0.25);
+        let vMin = Number.isFinite(progressModalViewMin) ? progressModalViewMin : 0;
+        let vMax = Number.isFinite(progressModalViewMax) ? progressModalViewMax : maxIdx;
+        if (vMax - vMin < minSpan) {
+          const mid = (vMin + vMax) / 2;
+          vMin = mid - minSpan / 2;
+          vMax = mid + minSpan / 2;
+        }
+        if (vMin < 0) {
+          vMax = Math.min(maxIdx, vMax - vMin);
+          vMin = 0;
+        }
+        if (vMax > maxIdx) {
+          vMin = Math.max(0, vMin - (vMax - maxIdx));
+          vMax = maxIdx;
+        }
+        if (vMax <= vMin) {
+          vMin = 0;
+          vMax = maxIdx;
+        }
+        progressModalViewMin = vMin;
+        progressModalViewMax = vMax;
+
+        const W = 980;
+        const H = 440;
+        const padL = 74;
+        const padR = 24;
+        const padT = 24;
+        const padB = 40;
+        const plotW = W - padL - padR;
+        const plotH = H - padT - padB;
+        const xRange = Math.max(1e-6, vMax - vMin);
+
+        const visStart = Math.max(0, Math.floor(vMin));
+        const visEnd = Math.min(maxIdx, Math.ceil(vMax));
+        let minVal = Infinity;
+        let maxVal = -Infinity;
+        for (let i = visStart; i <= visEnd; i++) {
+          const pt = series[i];
+          [pt.adjusted, pt.target, pt.real].forEach(function (v) {
+            if (v < minVal) minVal = v;
+            if (v > maxVal) maxVal = v;
+          });
+        }
+        if (!Number.isFinite(minVal) || !Number.isFinite(maxVal)) {
+          minVal = 0;
+          maxVal = 100;
+        }
+        if (minVal === maxVal) {
+          minVal = Math.max(0, minVal - 50);
+          maxVal = maxVal + 50;
+        }
+        const span = maxVal - minVal;
+        minVal = Math.max(0, minVal - span * 0.08);
+        maxVal = maxVal + span * 0.1;
+        const yRange = Math.max(1e-6, maxVal - minVal);
+
+        function getX(idx) {
+          return padL + ((idx - vMin) / xRange) * plotW;
+        }
+        function getY(val) {
+          return padT + plotH - ((val - minVal) / yRange) * plotH;
+        }
+
+        let gridSvg = "";
+        const ticks = 5;
+        for (let i = 0; i <= ticks; i++) {
+          const val = minVal + ((maxVal - minVal) * i) / ticks;
+          const y = getY(val);
+          gridSvg += '<line x1="' + padL + '" y1="' + y.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + y.toFixed(1) + '" stroke="rgba(255,255,255,0.09)" stroke-width="1"/>';
+          gridSvg += '<text x="' + (padL - 10) + '" y="' + (y + 4).toFixed(1) + '" fill="#9aa0b2" font-size="12.5" text-anchor="end">' + formatShortUSD(val) + '</text>';
+        }
+
+        const ptsAdjusted = series.map(function (pt, idx) { return getX(idx).toFixed(1) + "," + getY(pt.adjusted).toFixed(1); }).join(" ");
+        const ptsTarget = series.map(function (pt, idx) { return getX(idx).toFixed(1) + "," + getY(pt.target).toFixed(1); }).join(" ");
+        const ptsReal = series.map(function (pt, idx) { return getX(idx).toFixed(1) + "," + getY(pt.real).toFixed(1); }).join(" ");
+
+        let dotsSvg = "";
+        series.forEach(function (pt, idx) {
+          if (idx < visStart - 1 || idx > visEnd + 1) return;
+          const cx = getX(idx).toFixed(1);
+          const cyAdj = getY(pt.adjusted).toFixed(1);
+          const cyTgt = getY(pt.target).toFixed(1);
+          const cyReal = getY(pt.real).toFixed(1);
+          dotsSvg += '<circle cx="' + cx + '" cy="' + cyReal + '" r="3.5" fill="#ff6b5e" fill-opacity="0.85"/>';
+          dotsSvg += '<circle cx="' + cx + '" cy="' + cyTgt + '" r="4" fill="#3b82f6"/>';
+          dotsSvg += '<circle cx="' + cx + '" cy="' + cyAdj + '" r="5" fill="#ffffff" stroke="#000000" stroke-width="1.6"/>';
+        });
+
+        const firstVisibleLabel = series[visStart].label;
+        const lastVisibleLabel = series[visEnd].label;
+        const xAxisSvg =
+          '<text x="' + padL + '" y="' + (H - 10) + '" fill="#9aa0b2" font-size="12.5" text-anchor="start">' + escapeHtml(firstVisibleLabel) + '</text>' +
+          '<text x="' + (W - padR) + '" y="' + (H - 10) + '" fill="#9aa0b2" font-size="12.5" text-anchor="end">' + escapeHtml(lastVisibleLabel) + '</text>';
+
+        modalBox.innerHTML =
+          '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Gráfica ampliada de avance frente al plan">' +
+            '<defs>' +
+              '<clipPath id="progressModalPlotClip">' +
+                '<rect x="' + padL + '" y="' + (padT - 8) + '" width="' + plotW + '" height="' + (plotH + 16) + '"/>' +
+              '</clipPath>' +
+            '</defs>' +
+            gridSvg +
+            '<g clip-path="url(#progressModalPlotClip)">' +
+              '<polyline fill="none" stroke="#ff6b5e" stroke-width="2.4" stroke-opacity="0.8" points="' + ptsReal + '"/>' +
+              '<polyline fill="none" stroke="#3b82f6" stroke-width="2.8" stroke-dasharray="6,5" points="' + ptsTarget + '"/>' +
+              '<polyline fill="none" stroke="#ffffff" stroke-width="3.2" points="' + ptsAdjusted + '"/>' +
+              dotsSvg +
+              '<line id="progressModalCrosshair" x1="0" y1="' + padT + '" x2="0" y2="' + (padT + plotH) + '" stroke="rgba(255,255,255,0.42)" stroke-width="1.2" stroke-dasharray="4,4" style="display:none;pointer-events:none;"/>' +
+              '<circle id="progressModalHoverReal" cx="0" cy="0" r="5.5" fill="#ff6b5e" stroke="#000000" stroke-width="1.5" style="display:none;pointer-events:none;"/>' +
+              '<circle id="progressModalHoverTarget" cx="0" cy="0" r="5.5" fill="#3b82f6" stroke="#000000" stroke-width="1.5" style="display:none;pointer-events:none;"/>' +
+              '<circle id="progressModalHoverAdj" cx="0" cy="0" r="6.5" fill="#ffffff" stroke="#000000" stroke-width="1.8" style="display:none;pointer-events:none;"/>' +
+            '</g>' +
+            xAxisSvg +
+          '</svg>';
+
+        const svgEl = modalBox.querySelector("svg");
+        const crosshair = modalBox.querySelector("#progressModalCrosshair");
+        const hoverAdj = modalBox.querySelector("#progressModalHoverAdj");
+        const hoverTgt = modalBox.querySelector("#progressModalHoverTarget");
+        const hoverReal = modalBox.querySelector("#progressModalHoverReal");
+
+        function clientToSvgX(clientX) {
+          const rect = svgEl.getBoundingClientRect();
+          if (!rect || rect.width <= 0) return padL;
+          return ((clientX - rect.left) / rect.width) * W;
+        }
+
+        function updateModalHover(clientX) {
+          const svgX = clientToSvgX(clientX);
+          const ratio = Math.max(0, Math.min(1, (svgX - padL) / plotW));
+          const exactIdx = vMin + ratio * xRange;
+          const nearestIdx = Math.max(0, Math.min(maxIdx, Math.round(exactIdx)));
+          const pt = series[nearestIdx];
+          if (!pt) return;
+
+          const cx = getX(nearestIdx);
+          if (crosshair) {
+            crosshair.setAttribute("x1", cx.toFixed(1));
+            crosshair.setAttribute("x2", cx.toFixed(1));
+            crosshair.style.display = "block";
+          }
+          if (hoverAdj) {
+            hoverAdj.setAttribute("cx", cx.toFixed(1));
+            hoverAdj.setAttribute("cy", getY(pt.adjusted).toFixed(1));
+            hoverAdj.style.display = "block";
+          }
+          if (hoverTgt) {
+            hoverTgt.setAttribute("cx", cx.toFixed(1));
+            hoverTgt.setAttribute("cy", getY(pt.target).toFixed(1));
+            hoverTgt.style.display = "block";
+          }
+          if (hoverReal) {
+            hoverReal.setAttribute("cx", cx.toFixed(1));
+            hoverReal.setAttribute("cy", getY(pt.real).toFixed(1));
+            hoverReal.style.display = "block";
+          }
+          if (modalTooltip) {
+            modalTooltip.innerHTML = formatProgressTooltipHtml(pt);
+            modalTooltip.classList.add("is-visible");
+          }
+        }
+
+        function hideModalHover() {
+          if (crosshair) crosshair.style.display = "none";
+          if (hoverAdj) hoverAdj.style.display = "none";
+          if (hoverTgt) hoverTgt.style.display = "none";
+          if (hoverReal) hoverReal.style.display = "none";
+          if (modalTooltip) modalTooltip.classList.remove("is-visible");
+        }
+
+        svgEl.addEventListener("mousemove", function (e) {
+          if (progressModalDragging) return;
+          updateModalHover(e.clientX);
+        });
+
+        svgEl.addEventListener("mouseleave", function () {
+          if (!progressModalDragging) hideModalHover();
+        });
+
+        svgEl.addEventListener("wheel", function (e) {
+          e.preventDefault();
+          const svgX = clientToSvgX(e.clientX);
+          const cursorRatio = Math.max(0, Math.min(1, (svgX - padL) / plotW));
+          const anchorIdx = progressModalViewMin + cursorRatio * (progressModalViewMax - progressModalViewMin);
+          const zoomFactor = e.deltaY < 0 ? 0.8 : 1.25;
+          const currentSpan = progressModalViewMax - progressModalViewMin;
+          const newSpan = Math.max(minSpan, Math.min(maxIdx, currentSpan * zoomFactor));
+
+          let nextMin = anchorIdx - cursorRatio * newSpan;
+          let nextMax = nextMin + newSpan;
+          if (nextMin < 0) {
+            nextMax = Math.min(maxIdx, nextMax - nextMin);
+            nextMin = 0;
+          }
+          if (nextMax > maxIdx) {
+            nextMin = Math.max(0, nextMin - (nextMax - maxIdx));
+            nextMax = maxIdx;
+          }
+          progressModalViewMin = nextMin;
+          progressModalViewMax = nextMax;
+          renderProgressModalChart();
+        }, { passive: false });
+
+        svgEl.addEventListener("mousedown", function (e) {
+          if (e.button !== 0) return;
+          progressModalDragging = true;
+          progressModalDragStartX = e.clientX;
+          progressModalDragStartMin = progressModalViewMin;
+          progressModalDragStartMax = progressModalViewMax;
+          modalBox.classList.add("is-dragging");
+        });
+
+        svgEl.addEventListener("dblclick", function () {
+          progressModalViewMin = 0;
+          progressModalViewMax = maxIdx;
+          renderProgressModalChart();
+        });
+      }
+
+      function ensureProgressChartModalBindings() {
+        if (progressChartModalBound) return;
+        progressChartModalBound = true;
+
+        const btnExpand = document.getElementById("btnExpandProgressChart");
+        const btnClose = document.getElementById("btnCloseProgressChartModal");
+        const btnReset = document.getElementById("btnResetProgressChart");
+        const modalEl = document.getElementById("progressChartModal");
+        const modalBox = document.getElementById("progressChartModalBox");
+
+        function closeProgressModal() {
+          if (modalEl) modalEl.classList.remove("is-open");
+          progressModalDragging = false;
+          if (modalBox) modalBox.classList.remove("is-dragging");
+        }
+
+        if (btnExpand) {
+          btnExpand.addEventListener("click", function () {
+            if (!isDesktopProgressChart()) return;
+            if (!lastProgressChartMetrics || !lastProgressChartMetrics.chartSeries || lastProgressChartMetrics.chartSeries.length <= 1) {
+              return;
+            }
+            progressModalViewMin = 0;
+            progressModalViewMax = lastProgressChartMetrics.chartSeries.length - 1;
+            openModal("progressChartModal");
+            renderProgressModalChart();
+          });
+        }
+
+        if (btnClose) {
+          btnClose.addEventListener("click", closeProgressModal);
+        }
+
+        if (btnReset) {
+          btnReset.addEventListener("click", function () {
+            if (!lastProgressChartMetrics || !lastProgressChartMetrics.chartSeries || lastProgressChartMetrics.chartSeries.length <= 1) {
+              return;
+            }
+            progressModalViewMin = 0;
+            progressModalViewMax = lastProgressChartMetrics.chartSeries.length - 1;
+            renderProgressModalChart();
+          });
+        }
+
+        if (modalEl) {
+          modalEl.addEventListener("click", function (e) {
+            if (e.target === modalEl) {
+              closeProgressModal();
+            }
+          });
+        }
+
+        window.addEventListener("keydown", function (e) {
+          if (e.key === "Escape" && modalEl && modalEl.classList.contains("is-open")) {
+            closeProgressModal();
+          }
+        });
+
+        window.addEventListener("mousemove", function (e) {
+          if (!progressModalDragging || !modalBox || !lastProgressChartMetrics || !lastProgressChartMetrics.chartSeries) return;
+          const series = lastProgressChartMetrics.chartSeries;
+          if (series.length <= 1) return;
+          const svgEl = modalBox.querySelector("svg");
+          if (!svgEl) return;
+          const rect = svgEl.getBoundingClientRect();
+          if (!rect || rect.width <= 0) return;
+
+          const maxIdx = series.length - 1;
+          const plotPxWidth = rect.width * ((980 - 74 - 24) / 980);
+          if (plotPxWidth <= 0) return;
+
+          const span = progressModalDragStartMax - progressModalDragStartMin;
+          const deltaPx = e.clientX - progressModalDragStartX;
+          const deltaIdx = -(deltaPx / plotPxWidth) * span;
+
+          let nextMin = progressModalDragStartMin + deltaIdx;
+          let nextMax = progressModalDragStartMax + deltaIdx;
+          if (nextMin < 0) {
+            nextMax = nextMax - nextMin;
+            nextMin = 0;
+          }
+          if (nextMax > maxIdx) {
+            nextMin = Math.max(0, nextMin - (nextMax - maxIdx));
+            nextMax = maxIdx;
+          }
+          progressModalViewMin = nextMin;
+          progressModalViewMax = nextMax;
+          renderProgressModalChart();
+        });
+
+        window.addEventListener("mouseup", function () {
+          if (!progressModalDragging) return;
+          progressModalDragging = false;
+          if (modalBox) modalBox.classList.remove("is-dragging");
+        });
+      }
+
       function renderProgressChart(m) {
+        ensureProgressChartModalBindings();
+        lastProgressChartMetrics = m;
+
         const box = document.getElementById("progressChartBox");
         const tooltip = document.getElementById("progressChartTooltip");
         const footer = document.getElementById("progressChartFooter");
+        const btnExpand = document.getElementById("btnExpandProgressChart");
         if (!box) return;
 
         if (tooltip) tooltip.classList.remove("is-visible");
@@ -4150,7 +4656,16 @@
           if (footer) {
             footer.textContent = "0 fechas con operaciones registradas.";
           }
+          if (btnExpand) {
+            btnExpand.disabled = true;
+            btnExpand.style.opacity = "0.45";
+          }
           return;
+        }
+
+        if (btnExpand) {
+          btnExpand.disabled = false;
+          btnExpand.style.opacity = "";
         }
 
         const W = 560;
@@ -4220,6 +4735,7 @@
             '<polyline fill="none" stroke="#ff6b5e" stroke-width="2" stroke-opacity="0.75" points="' + ptsReal + '"/>' +
             '<polyline fill="none" stroke="#3b82f6" stroke-width="2.5" stroke-dasharray="5,4" points="' + ptsTarget + '"/>' +
             '<polyline fill="none" stroke="#ffffff" stroke-width="2.8" points="' + ptsAdjusted + '"/>' +
+            '<line class="prog-crosshair" x1="0" y1="' + padT + '" x2="0" y2="' + (padT + plotH) + '" stroke="rgba(255,255,255,0.42)" stroke-width="1.1" stroke-dasharray="4,4" style="display:none;pointer-events:none;"/>' +
             dotsSvg +
             xAxisSvg +
           '</svg>';
@@ -4229,18 +4745,51 @@
             const idx = Number(hit.getAttribute("data-idx"));
             const pt = series[idx];
             if (!pt || !tooltip) return;
-            tooltip.innerHTML =
-              '<strong>' + escapeHtml(pt.date) + '</strong> · Ajustado: <strong>' + formatUSD(pt.adjusted) +
-              '</strong> · Meta: <strong>' + formatUSD(pt.target) + '</strong>';
+            tooltip.innerHTML = formatProgressTooltipHtml(pt);
             tooltip.classList.add("is-visible");
           });
         });
 
+        const svgEl = box.querySelector("svg");
+        const inlineCrosshair = box.querySelector(".prog-crosshair");
+        if (svgEl) {
+          svgEl.addEventListener("mousemove", function (e) {
+            if (!isDesktopProgressChart()) return;
+            const rect = svgEl.getBoundingClientRect();
+            if (!rect || rect.width <= 0) return;
+            const svgX = ((e.clientX - rect.left) / rect.width) * W;
+            const ratio = Math.max(0, Math.min(1, (svgX - padL) / plotW));
+            const nearestIdx = Math.max(0, Math.min(series.length - 1, Math.round(ratio * (series.length - 1))));
+            const pt = series[nearestIdx];
+            if (!pt) return;
+            if (inlineCrosshair) {
+              const cx = getX(nearestIdx).toFixed(1);
+              inlineCrosshair.setAttribute("x1", cx);
+              inlineCrosshair.setAttribute("x2", cx);
+              inlineCrosshair.style.display = "block";
+            }
+            if (tooltip) {
+              tooltip.innerHTML = formatProgressTooltipHtml(pt);
+              tooltip.classList.add("is-visible");
+            }
+          });
+
+          svgEl.addEventListener("mouseleave", function () {
+            if (!isDesktopProgressChart()) return;
+            if (inlineCrosshair) inlineCrosshair.style.display = "none";
+            if (tooltip) tooltip.classList.remove("is-visible");
+          });
+        }
+
         if (footer) {
-          const cutText = m.endDate ? "Corte: " + m.endDate + ". " : "";
-          footer.textContent =
-            cutText + m.sessionsCount + (m.sessionsCount === 1 ? " fecha con operaciones." : " fechas con operaciones.") +
-            " Diferencia frente a meta: " + (m.diffPct >= 0 ? "+" : "") + m.diffPct.toFixed(2) + "%.";
+          footer.textContent = getProgressFooterText(m);
+        }
+
+        const modalEl = document.getElementById("progressChartModal");
+        if (modalEl && modalEl.classList.contains("is-open")) {
+          progressModalViewMin = 0;
+          progressModalViewMax = series.length - 1;
+          renderProgressModalChart();
         }
       }
 
