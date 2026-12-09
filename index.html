@@ -2282,6 +2282,85 @@
     html.is-mobile .modal-title {
       font-size: 19.5px;
     }
+    /* ==========================================================================
+       AJUSTE 9 DIC 2026 — SOLO APARTADO PERFILES (móvil): tarjetas más compactas
+       ========================================================================== */
+    @media (max-width: 640px) {
+      .section-header-row:has(#profilesCountBadge) .section-title {
+        font-size: 20px;
+      }
+
+      .section-header-row:has(#profilesCountBadge) .count-badge {
+        font-size: 13px;
+        padding: 6px 10px;
+      }
+
+      #profilesGrid {
+        gap: 13px;
+      }
+
+      #profilesGrid .profile-card {
+        padding: 17px;
+        border-radius: 13px;
+        gap: 11px;
+      }
+
+      #profilesGrid .profile-avatar {
+        width: 60px;
+        height: 60px;
+        min-width: 60px;
+        min-height: 60px;
+        border-radius: 13px;
+        font-size: 24px;
+      }
+
+      #profilesGrid .profile-name {
+        font-size: 22px;
+      }
+
+      #profilesGrid .strategy-badge {
+        font-size: 12px;
+        padding: 5px 10px;
+      }
+
+      #profilesGrid .profile-subtext {
+        font-size: 13px;
+      }
+
+      #profilesGrid .profile-card-actions {
+        gap: 6px;
+      }
+
+      #profilesGrid .profile-card-actions .btn-sm {
+        min-height: 45px;
+        padding: 9px 12px;
+        border-radius: 12px;
+        font-size: 14px;
+      }
+
+      #profilesGrid .btn-primary.btn-block {
+        min-height: 54px;
+        border-radius: 13px;
+        font-size: 16px;
+      }
+
+      #profilesGrid .add-profile-tile {
+        min-height: 60px;
+        border-radius: 15px;
+      }
+
+      #profilesGrid .add-profile-tile .add-plus {
+        font-size: 26px;
+      }
+
+      #profilesGrid .add-profile-tile .add-tile-title {
+        font-size: 15px;
+      }
+
+      #profilesGrid .add-profile-tile .add-tile-sub {
+        font-size: 12px;
+      }
+    }
   </style>
 </head>
 <body>
